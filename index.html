@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<!-- The page may only talk to Gemini and Groq, so your keys cannot be sent anywhere else. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src https://generativelanguage.googleapis.com https://api.groq.com; base-uri 'none'; form-action 'none'">
+<title>TrueCall: honest sales practice</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b6b5d'/%3E%3Cpath d='M8 12h9M8 17h6M15 22h9' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#e9efee; --surface:#fff; --sunk:#f3f7f6; --ink:#12211f; --muted:#51635f; --line:#cbd7d4;
+  --sales:#0b6b5d; --sales-bg:#e0f1ed; --cust:#3c4a9c; --cust-bg:#e9ebf8;
+  --mark:#ffe19a; --mark-ink:#4a3500; --bad:#a8321f; --bad-bg:#fbe9e5; --on:#fff; color-scheme:light;
+}
+:root[data-theme=dark]{
+  --bg:#0e1716; --surface:#172321; --sunk:#111c1a; --ink:#e6efed; --muted:#9db0ac; --line:#2f403d;
+  --sales:#58c7b3; --sales-bg:#163630; --cust:#a5b0f3; --cust-bg:#232a4a;
+  --mark:#6b5213; --mark-ink:#ffeab8; --bad:#ff9c88; --bad-bg:#3d1f19; --on:#08201c; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans","IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif}
+[lang=ar]{font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;line-height:1.85}
+h1,h2,h3,p,ul{margin:0}
+h2{font-size:1.45rem;line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
+h3{font-size:1rem}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--cust);outline-offset:2px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:.5rem .9rem;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--sales)}
+.btn.main{background:var(--sales);border-color:var(--sales);color:var(--on);font-weight:600}
+.btn.end{color:var(--bad);border-color:var(--bad)}
+.btn.sm{padding:.25rem .6rem;font-size:.875rem}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+select,input[type=text],input[type=password],textarea{width:100%;background:var(--sunk);border:1px solid var(--line);border-radius:8px;padding:.5rem .65rem}
+textarea{resize:vertical;min-height:4.5rem}
+input[type=range]{width:100%;accent-color:var(--sales)}
+input[type=checkbox]{accent-color:var(--sales);width:1.05rem;height:1.05rem;flex:none}
+.muted{color:var(--muted)} .small{font-size:.875rem}
+.row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.stack{display:grid;gap:1rem;align-content:start}
+.push{margin-inline-start:auto}
+
+header{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line);padding:.6rem 1.25rem;display:flex;gap:1.25rem;align-items:center;flex-wrap:wrap}
+header h1{font-size:1.1rem;letter-spacing:-.01em}
+nav{display:flex;gap:.25rem}
+nav button{border:0;background:none;padding:.45rem .8rem;border-radius:8px;color:var(--muted);font-weight:500}
+nav button:hover{color:var(--ink)}
+nav button[aria-current=page]{background:var(--sales-bg);color:var(--sales);font-weight:600}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:1.25rem;max-width:1280px;margin:0 auto;padding:1.25rem}
+.layout.wide{grid-template-columns:minmax(0,860px);justify-content:center}
+aside{position:sticky;top:4.6rem;align-self:start;max-height:calc(100vh - 5.6rem);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1rem}
+.field{display:grid;gap:.3rem}
+.field>label,.field>.lab{font-size:.875rem;font-weight:600}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1.25rem}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--sunk);border:1px solid var(--line);border-radius:8px;padding:3px}
+.seg button{border:0;background:none;border-radius:6px;padding:.35rem .4rem;color:var(--muted);font-weight:500}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+
+.notice{border-radius:10px;padding:.8rem 1rem;background:var(--cust-bg);display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}
+.notice.bad{background:var(--bad-bg);color:var(--bad)}
+.notice p{flex:1 1 18rem}
+
+.product>summary{cursor:pointer;font-weight:600}
+.product .body{display:grid;gap:.9rem;margin-top:.9rem;max-width:72ch}
+.product .price{font-size:1.3rem;font-weight:700;color:var(--sales);font-variant-numeric:tabular-nums}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem 1.5rem}
+.facts ul{padding-inline-start:1.1rem;margin-top:.25rem}
+
+/* the call track: customer left, salesperson right, time down the middle */
+.track{display:grid;gap:.9rem;padding-block:.5rem}
+.stage{display:flex;align-items:center;gap:.8rem;font-weight:600;font-size:.9rem;color:var(--muted);margin-top:.6rem}
+.stage::before,.stage::after{content:"";flex:1;height:1px;background:var(--line)}
+.turn{display:grid;grid-template-columns:minmax(0,1fr) 3.4rem minmax(0,1fr)}
+.turn .time{grid-column:2;grid-row:1;text-align:center;font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:.8rem}
+.bubble{grid-row:1;border-radius:12px;padding:.7rem .95rem;display:grid;gap:.45rem;align-content:start}
+.turn.c .bubble{grid-column:1/2;background:var(--cust-bg);border-start-start-radius:3px}
+.turn.s .bubble{grid-column:3/4;background:var(--sales-bg);border-start-end-radius:3px}
+.turn.s .who{color:var(--sales)} .turn.c .who{color:var(--cust)}
+.who{font-size:.82rem;font-weight:700}
+.bubble .en{overflow-wrap:anywhere}
+.turn.hid .bubble{background:none;border:2px dashed var(--line)}
+.tools{display:flex;gap:.4rem;flex-wrap:wrap}
+.why{border-top:1px solid var(--line);padding-top:.45rem;font-size:.92rem}
+.fb{background:var(--surface);border-radius:8px;padding:.7rem .85rem;display:grid;gap:.5rem;font-size:.94rem}
+.fix del{color:var(--bad)} .fix ins{color:var(--sales);text-decoration:none;font-weight:600}
+.center{text-align:center;padding:2.5rem 1rem;display:grid;gap:.9rem;justify-items:center}
+.center p{max-width:54ch}
+.parts{list-style:none;margin:0;padding:0;display:flex;gap:.6rem;flex-wrap:wrap}
+.parts li{flex:1 1 8rem;display:grid;border-radius:8px;padding:.5rem .8rem;background:var(--sunk);color:var(--muted);border:2px solid transparent}
+.parts li span{font-size:.85rem}.parts .now{border-color:var(--sales);color:var(--ink);background:var(--surface)}.parts .done{background:var(--sales-bg);color:var(--sales)}
+.steps{display:grid;gap:.8rem;margin:0;padding-inline-start:1.4rem}.steps textarea{margin-top:.5rem}
+a{color:var(--sales)}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;width:100%}
+.bar i{display:block;height:100%;background:var(--sales);transition:width .4s}
+
+.al .bubble{cursor:pointer;transition:opacity .2s}.al.past .bubble{opacity:.55}
+.al.on .bubble{outline:3px solid currentColor;outline-offset:2px;opacity:1}.al.on.s .bubble{outline-color:var(--sales)}.al.on.c .bubble{outline-color:var(--cust)}
+.al.on .en{font-size:1.2rem;line-height:1.6}
+.aw{border-radius:3px;border-bottom:3px solid transparent}.aw.hit{border-color:var(--sales);color:var(--sales);font-weight:600}.aw.miss{background:var(--mark);color:var(--mark-ink)}
+#anote:empty{display:none}.steady .dot{background:var(--sales)}
+.live{display:grid;gap:.9rem;position:sticky;bottom:1rem;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1rem;box-shadow:0 8px 28px #0002}
+.state{display:flex;gap:.7rem;align-items:center;font-weight:600}
+.dot{width:.8rem;height:.8rem;border-radius:50%;background:var(--muted)}
+.listening .dot{background:var(--sales);animation:pulse 1.2s infinite}
+.thinking .dot{background:var(--mark-ink);opacity:.6}
+.speaking .dot{background:var(--cust)}
+@keyframes pulse{50%{box-shadow:0 0 0 .45rem var(--sales-bg)}}
+.heard{min-height:3.1rem;background:var(--sunk);border-radius:8px;padding:.6rem .8rem;overflow-wrap:anywhere}
+kbd{font:inherit;font-size:.8rem;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 .35rem}
+
+.score{font-size:2.6rem;font-weight:700;line-height:1;color:var(--sales);font-variant-numeric:tabular-nums}
+.skills{display:grid;gap:.7rem}
+.skill{display:grid;grid-template-columns:10rem 3rem 1fr;gap:.8rem;align-items:baseline}
+.skill b{font-variant-numeric:tabular-nums}
+
+.pairs{display:grid}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:.3rem 1.5rem;padding:.8rem 0;border-top:1px solid var(--line)}
+.pair .gloss{grid-column:1/-1;background:var(--sunk);border-radius:8px;padding:.5rem .8rem}
+.w{cursor:pointer;border-radius:3px} .w:hover{background:var(--sunk);box-shadow:0 0 0 2px var(--sunk)}
+.term{border:0;padding:0 .15rem;background:var(--sunk);border-radius:3px;border-bottom:2px solid var(--line);text-align:start}
+.term.idiom{background:var(--mark);color:var(--mark-ink);border-color:transparent}
+.idioms{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.4rem 1.5rem}
+.idioms div{display:flex;justify-content:space-between;gap:1rem;border-top:1px solid var(--line);padding:.4rem 0}
+#toast{position:fixed;inset-inline:0;bottom:1.2rem;margin:auto;width:max-content;max-width:90vw;background:var(--ink);color:var(--bg);padding:.6rem 1rem;border-radius:8px;z-index:9}
+@media(max-width:880px){.layout{grid-template-columns:minmax(0,1fr);padding:.8rem}aside{position:static;max-height:none}.pair{grid-template-columns:1fr}
+ .turn{grid-template-columns:minmax(0,1fr)}.turn .time{display:none}.turn.c .bubble,.turn.s .bubble{grid-column:1}.turn.c{margin-inline-end:2rem}.turn.s{margin-inline-start:2rem}.skill{grid-template-columns:1fr 3rem}.skill span{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>TrueCall</h1>
+  <nav aria-label="Main" id="nav"></nav>
+  <div class="row push">
+    <button class="btn sm" id="save">Export to file</button>
+    <button class="btn sm" id="open">Import file</button>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+  </div>
+</header>
+<div class="layout" id="layout"><aside id="setup" aria-label="Call setup"></aside><main id="main" class="stack"></main></div>
+<div id="toast" role="status" hidden></div>
+
+<script>
+'use strict';
+/* ---------- small helpers ---------- */
+const $=s=>document.querySelector(s);
+function h(tag,props,...kids){
+  const e=document.createElement(tag);
+  for(const[k,v]of Object.entries(props||{})){
+    if(v==null||v===false)continue;
+    if(k==='class')e.className=v;
+    else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);
+    else if(k==='value')e.value=v;
+    else if(k==='checked')e.checked=v;
+    else e.setAttribute(k,v===true?'':v);
+  }
+  e.append(...kids.flat(3).filter(x=>x!=null&&x!==false));
+  return e;
+}
+const ar=(t,tag='p',cls='')=>h(tag,{lang:'ar',dir:'rtl',class:cls},t);
+const btn=(t,fn,cls='',extra={})=>h('button',{type:'button',class:'btn '+cls,onclick:fn,...extra},t);
+const words=t=>(String(t||'').match(/\S+/g)||[]).length;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const clock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const str=(v,n=4000)=>(typeof v==='string'||typeof v==='number')?String(v).slice(0,n):'';
+const arr=v=>Array.isArray(v)?v:[];
+/* the AI may send a list as real list, as one text, or as small objects: accept all of them */
+const texts=(v,n=12)=>(typeof v==='string'?v.split(/\n+/):Array.isArray(v)?v:v&&typeof v==='object'?Object.values(v):[])
+  .map(x=>x&&typeof x==='object'?Object.values(x).filter(y=>typeof y!=='object').join(': '):str(x)).map(x=>x.replace(/^\s*[-•*]\s+/,'').trim().slice(0,2500)).filter(Boolean).slice(0,n);
+const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let toastT;function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,3500)}
+
+/* ---------- settings and session ---------- */
+const WPM=140;
+const cfg=Object.assign({geminiKey:'',groqKey:'',trainModel:'gemini-3.8-flash',testModel:'gemini-3.5-flash-lite',fast:true,
+  voiceC:'',voiceS:'',rate:1,pause:1800,view:'step',autoRead:true,tipLang:'both',theme:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light',useMic:true,aRole:'s',aMatch:'close',aScroll:'voice'},store.get('truecall_settings',{}));
+const saveCfg=()=>store.set('truecall_settings',cfg);
+const setup=Object.assign({role:'setter',dir:'outbound',level:'recommended',mins:5,customer:'surprise',niche:'',source:'auto',testIn:'app'},store.get('truecall_setup',{}));
+const saveSetup=()=>store.set('truecall_setup',setup);
+const blank=()=>({product:null,call:null,test:null});
+let S=blank();
+const saveS=()=>store.set('truecall_session',S);
+let tab='training', modelNames=[];
+
+/* Everything that enters the app (AI answers and imported files) is reduced to these known fields. */
+function cleanLine(l){
+  if(!l||!str(l.en))return null;
+  return{w:/^s/i.test(str(l.w))?'s':'c',en:str(l.en),ar:str(l.ar),stage:str(l.stage,80),why:str(l.why,600),whyAr:str(l.whyAr,600),
+    terms:arr(l.terms).filter(t=>t&&str(t.t)&&str(t.ar)).slice(0,30).map(t=>({t:str(t.t,120),ar:str(t.ar,300),idiom:!!t.idiom}))};
+}
+function cleanProduct(p){
+  if(p&&!p.name&&p.product)p=p.product;
+  if(!p||!str(p.name)||!texts(p.page).length)return null;
+  const list=texts,one=v=>texts(v).join(' ').slice(0,900);
+  return{name:str(p.name,200),price:Math.round(Number((String(p.price?.amount??p.price).match(/\d[\d,]*(\.\d+)?/)||['0'])[0].replace(/,/g,''))||0),niche:str(p.niche,200),oneLine:one(p.oneLine),
+    page:list(p.page,8),pageAr:list(p.pageAr,8),included:list(p.included),limits:list(p.limits),goodFor:one(p.goodFor),notFor:one(p.notFor),payment:one(p.payment),
+    terms:arr(p.terms).filter(t=>t&&str(t.t)&&str(t.ar)).slice(0,20).map(t=>({t:str(t.t,120),ar:str(t.ar,300),idiom:!!t.idiom}))};
+}
+function cleanReport(r){
+  if(!r)return null;
+  const li=(v,ks)=>arr(v).filter(x=>x&&typeof x==='object').slice(0,15).map(x=>Object.fromEntries(ks.map(k=>[k,str(x[k],800)])));
+  return{score:Math.max(0,Math.min(100,Math.round(Number(r.score)||0))),outcome:str(r.outcome,600),summaryAr:str(r.summaryAr,1200),
+    skills:li(r.skills,['name','score','note']),strengths:arr(r.strengths).map(x=>str(x,500)).filter(Boolean).slice(0,6),
+    honesty:li(r.honesty,['said','problem','better']),english:li(r.english,['said','correct','whyAr']),better:li(r.better,['said','better','why']),next:str(r.next,600)};
+}
+const cleanMeta=m=>({role:m?.role==='closer'?'closer':'setter',dir:m?.dir==='inbound'?'inbound':'outbound',level:str(m?.level,20),mins:Number(m?.mins)||5});
+function cleanSession(d){
+  if(!d||typeof d!=='object')return null;
+  const s=blank();s.product=cleanProduct(d.product);
+  if(d.call&&s.product){const lines=arr(d.call.lines).map(cleanLine).filter(Boolean);
+    if(lines.length)s.call={...cleanMeta(d.call),lines,step:Math.max(0,Math.min(lines.length,Number(d.call.step)||0)),check:str(d.call.check,300),shown:arr(d.call.shown).filter(Number.isInteger),done:true};if(d.call.done===false)s.call.check='This call is not complete.'}
+  if(d.test&&s.product){const lines=arr(d.test.lines).map(cleanLine).filter(Boolean);
+    if(lines.length)s.test={...cleanMeta(d.test),lines,secs:Number(d.test.secs)||0,hints:Number(d.test.hints)||0,report:cleanReport(d.test.report),voice:!!d.test.voice,over:true}}
+  return s;
+}
+
+try{S=cleanSession(store.get('truecall_session',null))||S}catch(e){console.error(e)}
+
+/* ---------- exact answer shapes, sent to Gemini so it follows them ---------- */
+const J=x=>x==='s'?{type:'string'}:x==='n'?{type:'number'}:x==='b'?{type:'boolean'}:Array.isArray(x)?{type:'array',items:J(x[0])}:
+  {type:'object',properties:Object.fromEntries(Object.entries(x).map(([k,v])=>[k.replace('?',''),J(v)])),required:Object.keys(x).filter(k=>!k.endsWith('?'))};
+const TERM={t:'s',ar:'s',idiom:'b'};
+const SHAPE={
+  product:{name:'s',price:'n',niche:'s',oneLine:'s',page:['s'],included:['s'],limits:['s'],goodFor:'s',notFor:'s',payment:'s'},
+  productAr:{pageAr:['s'],terms:[TERM]},
+  call:{lines:[{w:'s',en:'s',ar:'s','stage?':'s','why?':'s','whyAr?':'s',terms:[TERM]}]},
+  fixes:{fixes:[{i:'n',en:'s',ar:'s',reason:'s'}]},
+  answer:{score:'n',sales:'s',salesAr:'s',english:[{said:'s',correct:'s',whyAr:'s'}],better:'s'},
+  report:{score:'n',outcome:'s',summaryAr:'s',skills:[{name:'s',score:'n',note:'s'}],strengths:['s'],honesty:[{said:'s',problem:'s',better:'s'}],english:[{said:'s',correct:'s',whyAr:'s'}],better:[{said:'s',better:'s',why:'s'}],next:'s'},
+  trans:{lines:[{i:'n',ar:'s',terms:[TERM]}]}
+};
+
+/* ---------- AI connection ---------- */
+class AIError extends Error{constructor(kind,msg){super(msg);this.kind=kind}}
+const GEM='https://generativelanguage.googleapis.com/v1beta/',GROQ='https://api.groq.com/openai/v1/';
+const cooling={},shape={};
+function countUse(model){const d=new Date().toDateString();let u=store.get('truecall_usage',{});if(u.d!==d)u={d,m:{}};u.m[model]=(u.m[model]||0)+1;store.set('truecall_usage',u)}
+function routes(kind){
+  const g=(...m)=>cfg.geminiKey?[...new Set(m)].map(model=>({p:'gemini',model})):[];
+  if(kind==='train')return g(cfg.trainModel,'gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite','gemini-3.1-flash-lite');
+  const lite=g(cfg.testModel,'gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3.6-flash');
+  const groq=cfg.groqKey&&cfg.fast?['openai/gpt-oss-120b','openai/gpt-oss-20b','qwen/qwen3.8-27b'].map(model=>({p:'groq',model})):[];
+  return kind==='talk'?[...groq,...lite]:lite;
+}
+async function readError(r,who){
+  let t='';try{t=await r.text()}catch{}
+  let m=t;try{const j=JSON.parse(t);m=(Array.isArray(j)?j[0]:j).error?.message||t}catch{}
+  if(r.status===429){const e=new AIError('limit',who+' says its free limit is used up for now.');e.day=/per.?day|PerDay|RPD|TPD/i.test(t);return e}
+  if(r.status===401||r.status===403||/api.?key|credential/i.test(m))return new AIError('key',who+' did not accept your key. Open Settings, paste the key again and press Check keys.');
+  if(r.status===404)return new AIError('model',who+' does not offer this model any more. Choose another one in Settings.');
+  if(r.status>=500)return new AIError('busy',who+' is busy right now. Wait a few seconds and try again.');
+  const e=new AIError('bad',who+' refused the request: '+m.slice(0,200));e.status=r.status;return e;
+}
+async function post(url,headers,body,signal,who,wait){
+  const c=new AbortController(),stop=()=>c.abort();
+  signal?.addEventListener('abort',stop);if(signal?.aborted)c.abort();
+  let late=false;const t=setTimeout(()=>{late=true;c.abort()},wait);
+  try{
+    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(body),signal:c.signal});
+    if(!r.ok)throw await readError(r,who);
+    return r;
+  }catch(e){
+    if(e instanceof AIError)throw e;
+    if(late)throw new AIError('busy',who+' took too long to answer. Try again.');
+    if(signal?.aborted)throw e;
+    throw new AIError('net','Could not reach '+who+'. Check your internet connection and try again.');
+  }finally{clearTimeout(t)}
+}
+async function sse(r,take,who,idle){
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+  for(;;){let t;const{done,value}=await Promise.race([rd.read(),new Promise((_,no)=>{t=setTimeout(()=>{no(new AIError('busy',who+' stopped in the middle of its answer. Try again.'));rd.cancel().catch(()=>{})},idle)})]).finally(()=>clearTimeout(t));buf+=done?dec.decode():dec.decode(value,{stream:true});
+    const ls=buf.split(/\r?\n/);buf=done?'':ls.pop();
+    for(const l of ls)if(l.startsWith('data:')){const d=l.slice(5).trim();if(d&&d!=='[DONE]'){let j;try{j=JSON.parse(d)}catch{continue}take(j)}}
+    if(done)return}
+}
+const gemText=j=>(j.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');
+async function callGemini(model,o){
+  const lite=/lite/.test(model);
+  /* Google changes option names between versions: if one style is refused, the next style is tried and remembered. */
+  for(let v=shape[model]||0;v<4;v++){
+    const gc={maxOutputTokens:o.max||32768};
+    if(v<3)gc.thinkingConfig={thinkingLevel:lite?'minimal':'low'};
+    if(o.json){const sc=o.shape&&J(o.shape);if(v===0||v===2)gc.responseMimeType='application/json';if(v===0&&sc)gc.responseJsonSchema=sc;if(v===1)gc.responseFormat={text:{mimeType:'application/json',...(sc&&{schema:sc})}}}
+    const body={systemInstruction:{parts:[{text:o.system}]},contents:o.msgs.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.text}]})),generationConfig:gc};
+    const url=GEM+'models/'+encodeURIComponent(model)+(o.onText?':streamGenerateContent?alt=sse':':generateContent');
+    let r;
+    try{r=await post(url,{'x-goog-api-key':cfg.geminiKey},body,o.signal,'Gemini',o.onText?(o.json?20000:12000):60000)}
+    catch(e){if(e.kind==='bad'&&e.status===400&&v<3)continue;throw e}
+    shape[model]=v;countUse(model);
+    let full='';
+    if(o.onText)await sse(r,j=>{const t=gemText(j);if(t){full+=t;o.onText(t)}},'Gemini',o.json?25000:10000);
+    else full=gemText(await r.json());
+    if(!full.trim())throw new AIError('empty','Gemini sent an empty answer. Try again.');
+    return full;
+  }
+}
+async function callGroq(model,o){
+  const body={model,messages:[{role:'system',content:o.system},...o.msgs.map(m=>({role:m.role,content:m.text}))],max_completion_tokens:o.max||700,stream:!!o.onText};
+  if(/gpt-oss/.test(model)){body.reasoning_effort='low';body.include_reasoning=false}else body.reasoning_effort='none';
+  const r=await post(GROQ+'chat/completions',{Authorization:'Bearer '+cfg.groqKey},body,o.signal,'Groq',8000);
+  countUse(model);let full='';
+  if(o.onText)await sse(r,j=>{const t=j.choices?.[0]?.delta?.content||'';if(t){full+=t;o.onText(t)}},'Groq',8000);
+  else full=(await r.json()).choices?.[0]?.message?.content||'';
+  if(!full.trim())throw new AIError('empty','Groq sent an empty answer. Try again.');
+  return full;
+}
+async function ask(kind,o){
+  const list=routes(kind);
+  if(!list.length)throw new AIError('key','Add your Gemini key in Settings first.');
+  let last,got=false;const refused=new Set();
+  const opt=o.onText?{...o,onText:t=>{got=true;o.onText(t)}}:o;
+  for(const r of list){
+    if(refused.has(r.p)||o.skip?.has(r.model)||(cooling[r.model]||0)>Date.now())continue;
+    o.used=r.model;o.onModel?.(r.model);
+    try{return await(r.p==='groq'?callGroq:callGemini)(r.model,opt)}
+    catch(e){
+      if(o.signal?.aborted||(got&&!o.restart))throw e;
+      if(!(e instanceof AIError))e=new AIError('net','The connection was lost. Check your internet and try again.');
+      if(got){got=false;o.restart()}
+      if(e.kind==='busy')cooling[r.model]=Date.now()+45e3;
+      if(e.kind==='limit')cooling[r.model]=Date.now()+(e.day?36e5:6e4);
+      if(e.kind==='key')refused.add(r.p);
+      if(!last||last.kind!=='key')last=e;
+    }
+  }
+  throw last||new AIError('limit','The free models are busy or at their limit. Wait a minute and try again. If it still fails, the daily limit is finished until tomorrow.');
+}
+function parseJSON(t){
+  parseJSON.cut=false;
+  const a=t.search(/[{[]/);if(a<0)throw new Error('no JSON in the answer');
+  t=t.slice(a);const root=v=>Array.isArray(v)?(v[0]&&v[0].en?{lines:v}:v[0]):v;
+  const z=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));try{return root(JSON.parse(t.slice(0,z+1)))}catch{}
+  /* not finished or cut off: keep every complete item */
+  let st=[],inS=false,esc=false,cut=-1,close='';
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(inS){if(esc)esc=false;else if(c==='\\')esc=true;else if(c==='"')inS=false;continue}
+    if(c==='"')inS=true;else if(c==='{'||c==='[')st.push(c==='{'?'}':']');
+    else if(c==='}'||c===']'){st.pop();if(!st.length){cut=i+1;close='';break}if(c==='}'&&st.length<3&&st[st.length-1]===']'){cut=i+1;close=[...st].reverse().join('')}}}
+  if(cut<0)throw new Error('the answer was cut off');
+  parseJSON.cut=!!close;
+  return root(JSON.parse(t.slice(0,cut)+close));
+}
+/* reads an answer that is still arriving, including half-written text */
+function peek(t){
+  const a=t.indexOf('{');if(a<0)return null;t=t.slice(a);
+  let st=[],inS=false,esc=false,comma=-1,snap='';
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(inS){if(esc)esc=false;else if(c==='\\')esc=true;else if(c==='"')inS=false;continue}
+    if(c==='"')inS=true;else if(c==='{'||c==='[')st.push(c==='{'?'}':']');else if(c==='}'||c===']')st.pop();
+    else if(c===','){comma=i;snap=[...st].reverse().join('')}}
+  const end=[...st].reverse().join('');
+  for(const x of[(esc?t.slice(0,-1):t)+(inS?'"':'')+end,comma>0?t.slice(0,comma)+snap:''])try{return JSON.parse(x)}catch{}
+  return null;
+}
+async function askJSON(kind,o,ok){
+  const skip=new Set();let why='';
+  for(let i=0;i<3;i++){
+    const q={...o,json:true,skip};let t;
+    try{t=await ask(kind,q)}catch(e){if(why&&e.kind==='limit')break;throw e}
+    try{const v=ok(parseJSON(t));if(v)return v;why='some information was missing'}catch(e){why=e.message}
+    console.warn('Answer not usable from',q.used,why,t.slice(0,1500));
+    skip.add(q.used);o.restart?.();
+  }
+  throw new AIError('bad','The AI sent an answer the app could not use ('+why.slice(0,120)+'). Please try again.');
+}
+
+/* ---------- copy and paste mode: works with any AI chat ---------- */
+const sample=x=>x==='s'?'text':x==='n'?0:x==='b'?false:Array.isArray(x)?[sample(x[0])]:Object.fromEntries(Object.entries(x).map(([k,v])=>[k.replace('?',''),sample(v)]));
+const TOP='Your whole reply must be ONE code block that starts with ```json and ends with ```. My app reads it automatically, so write nothing before or after the code block, and do not make a file, canvas, table or document.';
+const howTo=structure=>`HOW TO ANSWER
+1. Reply in this chat with ONE code block that starts with \`\`\`json and ends with \`\`\`. This is required, because I copy it with the copy button of the code block.
+2. Write nothing before or after the code block. No greeting, no explanation, no file, no canvas.
+3. Inside it, write one complete, valid JSON object with exactly these field names. Do not shorten it and do not skip items.
+4. Inside the texts, use single quotes, never double quotes, and no line breaks.
+Structure to follow:
+\`\`\`json
+${structure}
+\`\`\``;
+const fixText=structure=>`Your last answer was not in the format my app needs. Send the same content again, complete, in the correct format. Do not explain anything.
+
+${howTo(structure)}`;
+const requestText=o=>`${TOP}
+
+${o.system.replace(JSONONLY,'').trim()}
+
+${o.msgs.map(m=>m.text).join('\n\n')}
+
+${howTo(JSON.stringify(sample(o.shape)))}`;
+/* repairs common mistakes in pasted JSON: quotes inside texts, line breaks, extra commas */
+function mend(t){
+  t=t.replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,'').replace(/\u00a0/g,' ');
+  const a=t.search(/[{[]/);if(a<0)return t;
+  let out='',inS=false;
+  for(let i=a;i<t.length;i++){const c=t[i];
+    if(!inS){if(c===','&&/^\s*[}\]]/.test(t.slice(i+1,i+200)))continue;if(c==='"')inS=true;out+=c;continue}
+    if(c==='\\'){const n=t[i+1];if(n&&/["\\/bfnrtu]/.test(n)){out+=c+n;i++}continue}
+    if(c==='\n'){out+=' ';continue}if(c==='\r'||c==='\t')continue;
+    if(c==='"'){if(/^\s*(?:$|[}\]:]|,\s*(?:["{[\d}\]-]|true|false|null))/.test(t.slice(i+1,i+200))){inS=false;out+=c}else out+='\\"';continue}
+    out+=c}
+  return out;
+}
+function readAnswer(p,ok){
+  const t=p.val.trim();p.err='';p.fix=false;
+  if(!t){p.err='Paste the AI answer in the box first.';return}
+  if(t.includes('HOW TO ANSWER')&&t.includes(p.request.slice(0,60))){p.err='This is your request, not the answer. Copy what the AI wrote back to you.';return}
+  const fence=t.match(/```(?:json)?\s*([\s\S]*?)(?:```|$)/i),brace=t.search(/\[\s*\{|\{/),src=fence&&fence[1].includes('{')?fence[1]:brace>=0?t.slice(brace):t;let v=null,cut=false;
+  const flat=src.replace(/[“”„]/g,'"');
+  /* complete answers first, then answers that were cut off */
+  for(const whole of[true,false]){for(const x of[src,mend(src),flat,mend(flat)]){try{const j=parseJSON(x);if(whole&&parseJSON.cut)continue;const c=parseJSON.cut;v=ok(j);if(v){cut=c;break}}catch{}}if(v||p.err)break}
+  if(!v){p.fix=!p.err;p.err=p.err||(brace<0?'The AI answered with normal text, not in the format the app needs. Press Copy fix message and send it in the same chat.':'The app could not read this answer. Make sure you copied all of it. If you did, press Copy fix message and send it in the same chat.');return}
+  if(cut&&p.cutSeen!==t){p.cutSeen=t;p.err='This answer looks cut off. Copy the complete answer, or press Use this answer again to keep only the finished part.';return}
+  return v;
+}
+function byPaste(o,ok,note){
+  return new Promise((yes,no)=>{
+    const p={request:requestText(o),fixText:fixText(JSON.stringify(sample(o.shape))),val:'',err:'',note:note||'',cutSeen:'',copied:false};
+    const bye=()=>{if(busy)delete busy.paste};
+    o.signal?.addEventListener('abort',()=>{bye();no(new DOMException('Stopped','AbortError'))});
+    p.use=()=>{const v=readAnswer(p,ok);if(v){bye();return yes(v)}drawBusy();$('#pasted')?.focus()};
+    busy.paste=p;render();$('#busy')?.scrollIntoView({block:'nearest'});
+  });
+}
+function drawBusy(){const o=$('#busy');if(busy&&o)o.replaceWith(busyNode())}
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t);return true}catch{}
+  const a=h('textarea',{value:t,style:'position:fixed;opacity:0'});document.body.append(a);a.select();let k=false;try{k=document.execCommand('copy')}catch{}a.remove();return k;
+}
+const fixBtn=(p,text)=>p.fix&&h('div',{},btn('Copy fix message',async e=>{const b=e.target;b.textContent=await copyText(text)?'Copied. Send it in the same chat':'Copying was blocked'},'main'));
+function pasteNode(p){
+  const ta=h('textarea',{id:'pasted','aria-label':'AI answer',rows:'5',placeholder:'Paste the full answer here (Ctrl + V)',value:p.val,oninput:e=>p.val=e.target.value,
+    onpaste:()=>setTimeout(()=>{p.val=ta.value;p.use()},0)});
+  const link=(t,u)=>h('a',{href:u,target:'_blank',rel:'noopener noreferrer'},t);
+  return h('div',{class:'stack'},p.note&&h('p',{},p.note),
+    h('ol',{class:'steps'},
+      h('li',{},h('div',{class:'row'},btn(p.copied?'Copied. Copy again':'Copy request',async()=>{if(await copyText(p.request)){p.copied=true;drawBusy()}else{p.err='Your browser blocked copying. Open “See the request” and copy the text yourself.';drawBusy()}},p.copied?'':'main'))),
+      h('li',{},'Paste it into any AI chat and send it: ',link('DeepSeek','https://chat.deepseek.com/'),', ',link('ChatGPT','https://chatgpt.com/'),', ',link('Gemini','https://gemini.google.com/'),', ',link('Claude','https://claude.ai/'),' or another one.'),
+      h('li',{},'When it finishes, press the copy button on its code block and paste it here:',ta)),
+    p.err&&h('p',{class:'notice bad',role:'alert'},p.err),fixBtn(p,p.fixText),
+    h('div',{class:'row'},btn('Use this answer',()=>p.use(),p.copied?'main':'')),
+    h('details',{class:'small'},h('summary',{},'See the request'),h('textarea',{readonly:true,rows:'8','aria-label':'Request text',value:p.request})));
+}
+/* automatic first; when the free models are at their limit, the same step continues by copy and paste */
+async function getJSON(kind,o,ok){
+  if(setup.source==='paste'&&(o.manual))return byPaste({...o,...o.manual},ok);
+  try{return await askJSON(kind,o,ok)}
+  catch(e){
+    if(!(e instanceof AIError)||!['limit','busy','bad'].includes(e.kind)||o.signal?.aborted||!busy)throw e;
+    o.restart?.();return byPaste({...o,...o.manual},ok,e.message+' You can continue now with copy and paste, or cancel.');
+  }
+}
+
+/* ---------- instructions for the AI ---------- */
+const LEVEL={easy:'Easy English (CEFR A2 to B1): common words, short sentences.',medium:'Medium English (CEFR B1 to B2): natural everyday business English.',
+  advanced:'Advanced English (CEFR C1): rich, precise professional vocabulary and natural expressions.',
+  recommended:'Choose the vocabulary that a real top salesperson would use for this exact product and customer: natural spoken English, never complicated just to impress.'};
+const HALAL=`Islamic rules, never break them: nothing haram in the product, the talk or the examples (no interest or riba, no interest-based loans, credit-card financing or late-payment interest, no conventional insurance, gambling, alcohol, pork, tobacco, adult content, fortune telling or haram entertainment). The only payment options are paying in full or fixed instalments whose total equals the same price, with no interest and no late fees.`;
+const HONEST=`Honesty rules, never break them: the salesperson only states facts written on the product page. If something is not on the page, they say they will check and come back to the customer. No fake urgency or scarcity, no invented reviews, clients, numbers or guarantees, no hidden limits, no pressure or manipulation. If the product does not suit the customer, they say so kindly. The salesperson is excellent and persuasive through good questions, listening, clear value and calm confidence.`;
+const CUST={friendly:'friendly and open, but needs clear reasons',busy:'busy and impatient, wants the point quickly',skeptical:'skeptical, has been disappointed before and asks for proof',
+  price:'focused on price, compares and asks why it costs so much',undecided:'interested but hesitant, wants to think or talk to a partner first'};
+const ROLE={setter:'an appointment setter. The goal is only to qualify the customer and book a meeting with a senior specialist; they do not sell or close on this call, and they give the price honestly if asked',
+  closer:'a closer. The goal is to understand the need, present the product, handle objections honestly and ask for the decision on this call'};
+const STAGES={
+  'setter outbound':['Opening and permission','Reason for the call','Finding the need','Checking the fit','Handling objections','Booking the meeting'],
+  'setter inbound':['Welcome','Why they contacted us','Finding the need','Checking the fit','Handling objections','Booking the meeting'],
+  'closer outbound':['Opening and agenda','Finding the need','Cost of the problem and goals','Presenting the product','Price and objections','Decision and next step'],
+  'closer inbound':['Welcome and agenda','Finding the need','Cost of the problem and goals','Presenting the product','Price and objections','Decision and next step']};
+const DIR={outbound:'Outbound call: the salesperson phoned the customer, who picks up not knowing who is calling.',inbound:'Inbound call: the customer phoned after seeing the product online.'};
+const JSONONLY='Answer with one valid JSON object only. No markdown and no text outside it.';
+const productText=p=>`PRODUCT PAGE
+Name: ${p.name}\nPrice: $${p.price}\nIn one line: ${p.oneLine}\n${p.page.join('\n')}\nIncluded: ${p.included.join('; ')}\nLimits: ${p.limits.join('; ')}\nGood for: ${p.goodFor}\nNot for: ${p.notFor}\nPayment: ${p.payment}`;
+const plain=ls=>ls.map((l,i)=>`${i}. ${l.w==='c'?'Customer':'Salesperson'}: ${l.en}`).join('\n');
+
+/* ---------- product ---------- */
+let busy=null; /* {what,text,pct,ctl,t0,model,draft} */
+function setBusy(o){busy={t0:busy?.ctl===o.ctl?busy.t0:Date.now(),model:busy?.ctl===o.ctl?busy.model:'',...o}}
+const busyInfo=()=>`${Math.round((Date.now()-busy.t0)/1000)} s${busy.model?', '+busy.model:''}`;
+const tellModel=m=>{if(busy){busy.model=m;const e=$('#secs');if(e)e.textContent=busyInfo()}};
+setInterval(()=>{const e=busy&&$('#secs');if(e)e.textContent=busyInfo()},500);
+let err='';
+function fail(e){if(e?.name==='AbortError')return;console.error(e);err=e instanceof AIError?e.message:'Something went wrong: '+(e?.message||e)}
+async function makeProduct(){
+  if(setup.source!=='paste'&&!needKey())return;
+  if((S.call||S.test)&&!confirm('A new product replaces the current call. Export it first if you want to keep it. Continue?'))return;
+  stopAll();const ctl=new AbortController();setBusy({what:'product',text:'Writing a product page',pct:15,ctl});err='';render();
+  const seeds=['education and skills','health and fitness coaching','software for small companies','home improvement','business equipment','marketing services','engineering tools','travel and Umrah services','furniture and interiors','professional training','web development','solar energy','agriculture','logistics','medical equipment','photography services'];
+  const sys=`You create realistic high-ticket products for sales training of Arabic speakers. ${HALAL}\n${JSONONLY}`;
+  const msg=`${setup.niche.trim()?`Niche chosen by the learner: "${setup.niche.trim().slice(0,200)}". If that niche itself is haram or illegal, put one short polite reason and one halal alternative niche in the field "refused". Otherwise leave "refused" out.`:`Niche: ${pick(seeds)}.`}
+Create one believable product or service from an invented company. Price between 1000 and 15000 US dollars.
+${LEVEL[setup.level]}
+JSON fields in this order: name (text); price (number only); niche (text); oneLine (text); page (a list of 3 or 4 paragraphs, 200 to 280 words in total: what it is, how it works, results it can realistically help with, what makes it different); included (list of 4 to 6 facts with exact details); limits (list of 2 to 4 honest limits or things not included); goodFor (text); notFor (text); payment (text).`;
+  let buf='';const own=!!setup.niche.trim();
+  try{
+    let refused='';
+    const shape=own?{'refused?':'s',...SHAPE.product}:SHAPE.product;
+    const p=await getJSON('help',{system:sys,msgs:[{role:'user',text:msg}],signal:ctl.signal,shape,
+      manual:{msgs:[{role:'user',text:msg+' Then two more fields: pageAr (the same paragraphs in clear Modern Standard Arabic, by meaning and not word by word); terms (8 to 12 useful words or expressions from the page, each {"t":"exact text from the page","ar":"meaning in this context","idiom":true if the meaning is not literal}).'}],shape:{...shape,...SHAPE.productAr}},onModel:tellModel,
+      restart(){buf='';showDraft(null)},onText(t){buf+=t;showDraft(peek(buf))}},
+      j=>{if(own&&str(j.refused).length>12){refused=str(j.refused,400);return true}const c=cleanProduct(j);return c&&c.price>=1000?c:null});
+    if(refused)err='This niche was not used. '+refused;
+    else{S={product:p,call:null,test:null};ui={};gloss={};saveS();if(!p.pageAr.length&&cfg.geminiKey)productArabic()}
+  }catch(e){fail(e)}
+  if(busy?.ctl===ctl)busy=null;render();
+}
+function showDraft(j){
+  if(busy?.what!=='product')return;const page=texts(j?.page),e=$('#draft');if(!e)return;
+  busy.pct=Math.min(95,15+page.join(' ').length/20);const b=$('#busy .bar i');if(b)b.style.width=busy.pct+'%';
+  e.replaceChildren(...(j?.name?[h('h2',{},str(j.name,200)),Number(j.price)?h('span',{class:'price'},'$'+Number(j.price).toLocaleString('en')):'',...page.map(x=>h('p',{},x))]:[]));
+}
+/* the Arabic arrives while the learner is already reading the English */
+let arBusy=null;
+async function productArabic(){
+  const p=S.product;if(!p||arBusy===p)return;arBusy=p;p.arErr='';
+  try{
+    const r=await askJSON('help',{system:'You translate to clear Modern Standard Arabic by meaning, not word by word. '+JSONONLY,shape:SHAPE.productAr,
+      msgs:[{role:'user',text:`${p.page.map((x,i)=>`Paragraph ${i+1}: ${x}`).join('\n')}\n\nJSON: {"pageAr":[the ${p.page.length} paragraphs in Arabic, same order],"terms":[8 to 12 useful words or expressions, each {"t":"exact text from the page","ar":"meaning in this context","idiom":true if the meaning is not literal}]}`}]},j=>texts(j.pageAr).length?j:null);
+    const c=cleanProduct({...p,pageAr:r.pageAr,terms:r.terms});p.pageAr=c.pageAr;p.terms=c.terms;
+    if(S.product===p)saveS();
+  }catch(e){p.arErr=e instanceof AIError?e.message:'The translation failed.'}
+  if(arBusy===p)arBusy=null;if(S.product===p&&tab==='translation')render();
+}
+
+/* ---------- training call ---------- */
+let ui={}; /* per line: answer, feedback, open boxes */
+const norm=ls=>{const out=[];for(const x of ls){const l={...x,terms:[...x.terms]};const p=out[out.length-1];
+  if(p&&p.w===l.w){p.en+=' '+l.en;p.ar+=' '+l.ar;p.terms.push(...l.terms);p.why=p.why||l.why;p.whyAr=p.whyAr||l.whyAr}else out.push(l)}return out};
+async function makeCall(){
+  if(!S.product||(setup.source!=='paste'&&!needKey()))return;
+  if(S.call&&!confirm('This replaces the current training call. Export it first if you want to keep it. Continue?'))return;
+  stopAll();const ctl=new AbortController();err='';ui={};
+  const {role,dir,level,mins}=setup,total=mins*WPM,parts=Math.max(1,Math.ceil(total/1100)),stages=STAGES[role+' '+dir];
+  const type=setup.customer==='surprise'?pick(Object.keys(CUST)):setup.customer;
+  const x=Math.random(),ending=x<.6?(role==='setter'?'the customer agrees to a specific meeting day and time':'the customer decides to buy'):x<.85?'the customer is not ready yet, and they agree on a specific honest follow-up':'the product is not right for this customer, the salesperson says so and they part respectfully';
+  S.call=null;setBusy({what:'call',text:'Writing the call',pct:8,ctl});render();
+  const sys=`You write realistic sales phone calls that teach Arabic speakers professional selling and spoken English.
+${HALAL}\n${HONEST}\nThe salesperson is ${ROLE[role]}.\n${DIR[dir]}\nThe customer is ${CUST[type]}. Customers may be mistaken or push hard; the salesperson stays honest.\n${LEVEL[level]}
+Write speech, not essays: contractions, short reactions, natural turns of about 15 to 45 words. ${JSONONLY}`;
+  const each=Math.round(total/parts),count=Math.max(6,Math.round(each/27));
+  const part=i=>`${stages.slice(Math.floor(i*stages.length/parts),Math.floor((i+1)*stages.length/parts)).join(', ')}. ${i===parts-1?`End the call completely. Ending: ${ending}.`:'Do not end the call yet. Finish this part on a salesperson line.'}`;
+  const LINE=`Lines alternate strictly between customer and salesperson.
+JSON: {"lines":[{"w":"c" for customer or "s" for salesperson,"en":"spoken English","ar":"natural Modern Standard Arabic translation of the whole line, by meaning and not word by word","stage":"stage name, only on the first line of a new stage","why":"salesperson lines only: why this works, max 18 simple English words","whyAr":"the same reason in Arabic","terms":[{"t":"exact words from en","ar":"meaning here","idiom":true if the meaning is not literal, like piece of cake}]}]}
+Give 1 to 3 terms per line and include every idiom and phrasal verb.`;
+  const intro=ls=>`${productText(S.product)}\n\n${ls.length?`THE CALL SO FAR\n${plain(ls)}\n\nContinue naturally from here without repeating anything. The next line is the customer.`:'Start the call. The first line is the customer.'}`;
+  /* one request for all the parts that are still missing */
+  const request=(from,ls)=>`${TOP}
+
+${sys.replace(JSONONLY,'').trim()}
+
+${intro(ls)}
+
+THE PARTS
+The whole call has ${parts} parts. Each part has about ${each} English words in about ${count} lines and starts with the customer.
+${Array.from({length:parts},(_,i)=>i<from?'':`Part ${i+1}: ${part(i)}`).filter(Boolean).join('\n')}
+Send only part ${from+1} now, then stop and wait.${from<parts-1?` Each time I write "next", send only the next part, in the same format, with its own number in "part". Continue exactly where the last part stopped and never repeat lines.`:''}
+
+${LINE.replace('{"lines":','{"part":the part number,"lines":')}
+
+${howTo(partShape(from+1))}`;
+  const join=(base,got)=>{const r=norm([...base,...got]);
+    if(r.length&&r[0].w==='s'){const hi=cleanLine({w:'c',en:dir==='outbound'?'Hello?':'Hi, I have a question about your offer.',ar:dir==='outbound'?'مرحبًا؟':'مرحبًا، لدي سؤال عن عرضكم.',stage:r[0].stage});r[0].stage='';r.unshift(hi)}return r};
+  /* show finished lines while the rest is still being written */
+  const show=all=>{
+    if(!S.call){if(all.length<2)return;S.call={role,dir,level,mins,lines:all,step:0,check:'',shown:[],done:false};S.call.step=nextStep(0);render();return}
+    const had=S.call.lines.length;if(all.length<=had)return;S.call.lines=all;growCall(had)};
+  let early='';
+  try{
+    let lines=[];
+    const together=async(from,note)=>{
+      const r=await pasteParts({from,total:parts,lines,request,join,signal:ctl.signal,note,
+        keep:ls=>store.set('truecall_session',{...S,call:{role,dir,level,mins,lines:ls,step:0,check:'',shown:[],done:false}})});
+      lines=r.lines;if(r.early)early='You stopped before the last part, so this call has no ending. ';
+      show(lines);S.call.lines=lines;saveS()};
+    for(let i=0;i<parts;i++){
+      setBusy({what:'call',text:parts>1?`Writing part ${i+1} of ${parts}`:'Writing the call',pct:8+80*i/parts,ctl});
+      if(i)renderBusy();
+      if(parts>1&&setup.source==='paste'){await together(0,'');break}
+      const base=lines,msg=`${intro(lines)}\nWrite ${parts>1?`part ${i+1} of ${parts}, `:''}about ${each} English words in about ${count} lines, covering these stages in order: ${part(i)}\n${LINE}`;
+      let buf='',seen=0,got;
+      const opts={system:sys,msgs:[{role:'user',text:msg}],signal:ctl.signal,shape:SHAPE.call,manual:{},onModel:tellModel,
+        restart(){buf='';seen=0;if(S.call){if(base.length){S.call.lines=base;S.call.step=Math.min(S.call.step,base.length)}else S.call=null;render()}},
+        onText(t){buf+=t;if(!t.includes('}'))return;let l;try{l=arr(parseJSON(buf).lines).map(cleanLine).filter(Boolean)}catch{return}
+          if(l.length>seen){seen=l.length;show(join(base,l.slice(0,-1)))}}};
+      const ok=j=>{const l=arr(j.lines).map(cleanLine).filter(Boolean);return l.length>3&&new Set(l.map(x=>x.w)).size>1?l:null};
+      if(parts===1)got=await getJSON('train',opts,ok);
+      else try{got=await askJSON('train',opts,ok)}
+      catch(e){
+        if(!(e instanceof AIError)||!['limit','busy','bad'].includes(e.kind)||ctl.signal.aborted)throw e;
+        opts.restart();await together(i,e.message+' You can continue now with copy and paste, or cancel.');break;
+      }
+      lines=join(base,got);show(lines);S.call.lines=lines;saveS();
+    }
+    setBusy({what:'call',text:'Checking every sales line for honesty',pct:92,ctl});renderBusy();
+    try{
+      if(!cfg.geminiKey)throw new AIError('key','');
+      const r=await askJSON('help',{shape:SHAPE.fixes,onModel:tellModel,system:`You are a strict reviewer. ${HALAL}\n${HONEST}\n${JSONONLY}`,signal:ctl.signal,
+        msgs:[{role:'user',text:`${productText(S.product)}\n\nCALL\n${plain(lines)}\n\nFind salesperson lines that state something not supported by the product page, mislead, pressure, or break the Islamic rules. Ordinary conversation, questions and meeting times are fine. For each problem give a corrected line that still fits the conversation. JSON: {"fixes":[{"i":line number,"en":"corrected line","ar":"Arabic translation","reason":"short reason"}]}. Use an empty list if all is fine.`}]},j=>Array.isArray(j.fixes)?j:null);
+      let n=0;for(const f of r.fixes){const l=lines[Number(f?.i)];if(l&&l.w==='s'&&str(f.en)&&str(f.ar)){l.en=str(f.en);l.ar=str(f.ar);l.terms=l.terms.filter(t=>l.en.toLowerCase().includes(t.t.toLowerCase()));n++;refreshLine(Number(f.i))}}
+      S.call.check=n?`Honesty check done: ${n} sales ${n===1?'line was':'lines were'} corrected.`:'Honesty check done: no problems found.';
+    }catch(e){if(ctl.signal.aborted)throw e;S.call.check='The honesty check could not run. Compare the sales lines with the product page yourself.'}
+    S.call.check=early+S.call.check;S.call.done=true;saveS();
+  }catch(e){fail(e);if(S.call){S.call.done=true;S.call.check='This call is not complete.';saveS()}}
+  if(busy?.ctl===ctl){busy=null;S.call&&tab==='training'&&!err?renderBusy():render()}
+}
+const nextStep=from=>{const l=S.call.lines;for(let i=from;i<l.length;i++)if(l[i].w==='s')return i+1;return l.length};
+const hidden=i=>{const c=S.call;if(c.shown.includes(i)||cfg.view==='all')return false;return cfg.view==='sales'?c.lines[i].w==='c':c.lines[i].w==='s'};
+const inView=i=>cfg.view!=='step'||i<S.call.step;
+function lineTime(i){let n=0;for(let k=0;k<i;k++)n+=words(S.call.lines[k].en);return clock(n/WPM*60)}
+function reveal(i){if(!S.call.shown.includes(i))S.call.shown.push(i);saveS();refreshLine(i)}
+function lineNode(i){
+  const l=S.call.lines[i],u=ui[i]??={},hid=hidden(i),s=l.w==='s';
+  const b=h('div',{class:'bubble'},h('div',{class:'who'},s?'Salesperson':'Customer'));
+  if(hid)b.append(h('p',{class:'muted'},s?'What would you say? Try it before you look.':'What did the customer say to get this answer?'),
+    h('div',{class:'tools'},s&&btn('Try my answer',()=>{u.open=!u.open;refreshLine(i)},'sm',{'aria-expanded':String(!!u.open)}),btn('Show line',()=>reveal(i),'sm main')));
+  else{
+    b.append(h('p',{class:'en'},l.en));
+    b.append(h('div',{class:'tools'},tts.ok&&btn('Listen',()=>{tts.stop();tts.say(l.en,l.w)},'sm'),
+      btn(u.ar?'Hide Arabic':'Arabic',()=>{u.ar=!u.ar;refreshLine(i)},'sm'),
+      s&&(l.why||l.whyAr)&&btn(u.why?'Hide reason':'Why it works',()=>{u.why=!u.why;refreshLine(i)},'sm')));
+    if(u.ar)b.append(ar(l.ar));
+    if(u.why&&s)b.append(h('div',{class:'why'},cfg.tipLang!=='ar'&&h('p',{},l.why),cfg.tipLang!=='en'&&ar(l.whyAr)));
+  }
+  if(s&&((hid&&u.open)||u.fb))b.append(tryBox(i,l,u));
+  return h('div',{class:`turn ${l.w}${hid?' hid':''}`,id:'line'+i},h('div',{class:'time'},lineTime(i)),b);
+}
+function tryBox(i,l,u){
+  const ta=h('textarea',{'aria-label':'Your answer',placeholder:'Speak or type your answer in English',value:u.answer||'',oninput:e=>u.answer=e.target.value});
+  const mic=ear.ok&&btn('Speak',()=>{
+    if(ear.on){ear.stop();mic.textContent='Speak';return}
+    tts.stop();const base=ta.value.trim();mic.textContent='Stop';
+    ear.start({pause:cfg.pause+1200,onText:t=>{u.answer=ta.value=(base+' '+t).trim()},onDone:()=>{ear.stop();mic.textContent='Speak'},onError:m=>{mic.textContent='Speak';toast(m)}});
+  },'sm');
+  const box=h('div',{class:'fb'},ta,h('div',{class:'tools'},mic,btn(u.busy?'Checking…':'Check my answer',()=>checkAnswer(i),'sm main',{disabled:!!u.busy})));
+  if(u.err)box.append(h('p',{class:'muted'},u.err));
+  if(u.fb){const f=u.fb;box.append(h('p',{},h('b',{},`Sales skill ${f.score} of 5. `),f.sales),f.salesAr&&ar(f.salesAr),
+    f.english.length?h('div',{class:'stack'},h('b',{},'English corrections'),f.english.map(x=>h('div',{class:'fix'},h('del',{},x.said),' → ',h('ins',{},x.correct),x.whyAr&&ar(x.whyAr)))):h('p',{},'Your English was correct here.'),
+    h('p',{},h('b',{},'Stronger version: '),f.better))}
+  return box;
+}
+async function checkAnswer(i){
+  const u=ui[i],l=S.call.lines[i],said=(u.answer||'').trim(),call=S.call;ear.stop();
+  if(!said){u.err='Speak or type your answer first.';return refreshLine(i)}
+  if(!needKey())return;
+  u.busy=true;u.err='';refreshLine(i);
+  try{
+    u.fb=await askJSON('help',{system:`You are a kind, honest sales and English coach for an Arabic speaker. ${HONEST}\n${HALAL}\n${JSONONLY}`,max:4000,shape:SHAPE.answer,
+      msgs:[{role:'user',text:`${productText(S.product)}\n\nThe learner is ${ROLE[call.role]}.\nCALL SO FAR\n${plain(call.lines.slice(0,i))}\n\nModel answer: ${l.en}\nLearner's answer: ${said}\n\nThe answer may come from speech recognition, so ignore punctuation and capital letters. A different approach from the model answer can be just as good. JSON: {"score":1 to 5,"sales":"one or two simple English sentences on the sales skill, and on honesty if a fact is not on the page","salesAr":"the same in Arabic","english":[{"said":"their words","correct":"correction","whyAr":"short Arabic reason"}],"better":"the learner's own idea, said in a stronger way"}. Only list real English mistakes.`}]},
+      j=>str(j.better)?{score:Math.max(1,Math.min(5,Math.round(Number(j.score)||1))),sales:str(j.sales,800),salesAr:str(j.salesAr,800),better:str(j.better,800),english:arr(j.english).filter(x=>x&&str(x.said)).slice(0,8).map(x=>({said:str(x.said,300),correct:str(x.correct,300),whyAr:str(x.whyAr,400)}))}:null);
+  }catch(e){fail(e);u.err=err;err=''}
+  u.busy=false;if(S.call===call)refreshLine(i);
+}
+function refreshLine(i){const o=$('#line'+i);if(o)o.replaceWith(lineNode(i))}
+function trackNodes(from,to){const out=[];for(let i=from;i<to;i++){if(!inView(i))continue;const l=S.call.lines[i];if(l.stage)out.push(h('div',{class:'stage'},l.stage));out.push(lineNode(i))}return out}
+function growCall(before){
+  const t=$('#track');if(!t)return;
+  if(cfg.view!=='step')t.append(...trackNodes(before,S.call.lines.length));
+  const n=$('#stepbar');if(n)n.replaceWith(stepBar());const m=$('#meta');if(m)m.textContent=metaText();
+}
+function stepOn(){
+  const c=S.call;if(!c||cfg.view!=='step'||!moreSteps())return;
+  const from=c.step;c.step=nextStep(from);saveS();
+  $('#track').append(...trackNodes(from,c.step));$('#stepbar').replaceWith(stepBar());
+  $('#line'+from)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'});
+  if(cfg.autoRead&&c.lines[from].w==='c'){tts.stop();tts.say(c.lines[from].en,'c')}
+}
+const moreSteps=()=>{const c=S.call;return c.step<c.lines.length&&(c.done||c.lines.slice(c.step).some(l=>l.w==='s'))};
+function stepBar(){
+  const c=S.call,end=!moreSteps();
+  return h('div',{id:'stepbar',class:'row',hidden:cfg.view!=='step'},
+    end?h('p',{class:'muted'},c.done?'End of the call. Ready to try it yourself? Open the Test tab.':'The next part is still being written.'):[btn('Next customer line',stepOn,'main'),h('span',{class:'muted small'},'or press ',h('kbd',{},'→'))]);
+}
+const metaText=()=>{const c=S.call,n=c.lines.reduce((a,l)=>a+words(l.en),0);return`${c.role==='setter'?'Appointment setter':'Closer'}, ${c.dir}. ${n.toLocaleString('en')} words, about ${Math.max(1,Math.round(n/WPM))} min.`};
+
+/* ---------- voice out ---------- */
+const tts={ok:'speechSynthesis'in window,gen:0,open:new Set(),
+  voices(){return this.ok?speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)):[]},
+  best(who){const v=this.voices(),want=who==='s'?cfg.voiceS:cfg.voiceC;
+    const nice=[...v].sort((a,b)=>rank(b)-rank(a));function rank(x){return(/natural/i.test(x.name)?4:0)+(/google/i.test(x.name)?2:0)+(/en.US/i.test(x.lang)?1:0)}
+    return v.find(x=>x.name===want)||nice[who==='s'?1:0]||nice[0]||null},
+  stop(){this.gen++;if(this.ok)speechSynthesis.cancel();for(const f of[...this.open])f()},
+  say(text,who,onstart){
+    if(!this.ok||!text.trim())return Promise.resolve();
+    return new Promise(res=>{
+      const u=new SpeechSynthesisUtterance(text),v=this.best(who);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';u.rate=cfg.rate;
+      let t;const end=()=>{clearTimeout(t);this.open.delete(end);u.onend=u.onerror=null;res()};
+      this.open.add(end);u.onend=u.onerror=end;u.onstart=()=>onstart?.();
+      t=setTimeout(end,4000+words(text)*700/cfg.rate); /* some browsers forget to report the end */
+      speechSynthesis.speak(u);this.keep=u;
+    })}
+};
+if(tts.ok)speechSynthesis.addEventListener?.('voiceschanged',()=>{if(tab==='settings')render()});
+
+/* ---------- voice in ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const ear={ok:!!SR,on:false,rec:null,
+  start({onText,onDone,onError,pause}){
+    this.stop();if(!SR)return onError?.('This browser cannot type your speech. Use Chrome or Edge.');
+    let base='',now='',timer,fails=0;const me=this;me.on=true;
+    const text=()=>(base+' '+now).replace(/\s+/g,' ').trim();
+    me.text=text;
+    const open=()=>{
+      const r=me.rec=new SR();r.lang='en-US';r.continuous=true;r.interimResults=true;
+      r.onresult=e=>{if(me.rec!==r)return;fails=0;now='';for(const x of e.results)now+=x[0].transcript+' ';onText?.(text());clearTimeout(timer);timer=me.timer=setTimeout(()=>{if(me.rec===r&&text())onDone?.(text())},pause)};
+      r.onerror=e=>{if(me.rec!==r)return;const m={'not-allowed':'The microphone is blocked. Allow it from the icon beside the web address, then try again. You can also type.','service-not-allowed':'The microphone is blocked in this browser. You can type instead.','audio-capture':'No microphone was found. Connect one, or type instead.','network':'Speech typing could not connect. Check your internet, or type instead.'}[e.error];if(m){me.stop();onError?.(m)}};
+      r.onend=()=>{if(me.rec!==r||!me.on)return;base=text();now='';if(++fails>40){me.stop();onError?.('I could not hear anything. Check your microphone, or type instead.');return}setTimeout(()=>{if(me.on&&me.rec===r)open()},150)};
+      try{r.start()}catch(e){me.stop();onError?.('The microphone could not start. Try again, or type instead.')}
+    };open();
+  },
+  stop(){this.on=false;clearTimeout(this.timer);const r=this.rec;this.rec=null;if(r)try{r.abort()}catch{}}
+};
+
+/* ---------- comparing what was said with what is written ---------- */
+const NUM=Object.fromEntries('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ').map((w,i)=>[w,i]).concat('twenty thirty forty fifty sixty seventy eighty ninety'.split(' ').map((w,i)=>[w,(i+2)*10])));
+'first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth'.split(' ').forEach((w,i)=>NUM[w]=i+1);
+const SAME={'2':'to',too:'to','4':'for',won:'1',okay:'ok',hey:'hi',yeah:'yes',yep:'yes',yup:'yes',their:'there',mr:'mister',dr:'doctor',alright:'right',cause:'because',colour:'color',programme:'program'};
+const FILL=/^(um+|uh+|erm*|hmm+|mm+|ah+|oh)$/;
+/* one written word becomes one or more plain spoken words: I'm = I am, $2,400 = 2400 */
+function plainWords(w){
+  w=w.toLowerCase().replace(/[’‘`]/g,"'").replace(/(\d),(?=\d{3})/g,'$1').replace(/:00\b/g,'').replace(/([ap])\.\s?m\.?/g,'$1m').replace(/%/g,' percent').replace(/&/g,' and ').replace(/\$/g,' ').replace(/(\d)([ap]m)\b/g,'$1 $2').replace(/(\d)(st|nd|rd|th)\b/g,'$1')
+    .replace(/\bits\b/g,'it').replace(/\bwon't\b/g,'will not').replace(/\b(can't|cannot)\b/g,'can not').replace(/n't\b/g,' not').replace(/\blet's\b/g,'let us').replace(/'m\b/g,' am').replace(/'re\b/g,' are').replace(/'ll\b/g,' will').replace(/'ve\b/g,' have').replace(/'d\b/g,' ~').replace(/\b(it|that|what|here|there|how|who|he|she|where)'s\b/g,'$1 ~').replace(/'/g,'')
+    .replace(/\bgonna\b/g,'going to').replace(/\bwanna\b/g,'want to').replace(/\bgotta\b/g,'got to').replace(/(\d)\.(?=\d)/g,'$1point');
+  return w.split(/[^a-z0-9~]+/).filter(Boolean);
+}
+/* joins number words, so "twenty four hundred" and "2,400" are equal */
+function joinNumbers(ts){
+  const out=[];let n=null,scale=1e9,ws=[];
+  const flush=()=>{if(n!==null)out.push({t:String(n),ws,opt:false});n=null;scale=1e9;ws=[]};
+  for(let i=0;i<ts.length;i++){const x=ts[i],v=x.t in NUM?NUM[x.t]:/^\d+$/.test(x.t)?+x.t:null;
+    if(v!==null){
+      const tens=n!==null&&v>0&&v<10&&n%100>=20&&n%10===0&&scale>10,after=n!==null&&scale<1e9&&v<scale&&n%scale===0;
+      if(tens||after)n+=v;else{flush();n=v}
+      ws.push(...x.ws);if(scale===1e9&&v>=20&&v<100)scale=1e9;continue}
+    if(n!==null&&(x.t==='hundred'||x.t==='thousand')){const k=x.t==='hundred'?100:1000;n=k===100&&n>1000?n-n%1000+(n%1000)*100:n*k;scale=k;ws.push(...x.ws);continue}
+    if(n===null&&(x.t==='hundred'||x.t==='thousand')){n=x.t==='hundred'?100:1000;scale=n;ws=[...x.ws];if(out.at(-1)?.t==='a')ws.unshift(...out.pop().ws);continue}
+    if(n!==null&&x.t==='and'&&scale<1e9&&ts[i+1]&&(ts[i+1].t in NUM||/^\d+$/.test(ts[i+1].t))){ws.push(...x.ws);continue}
+    flush();out.push(x)}
+  flush();return out.map(x=>({...x,t:SAME[x.t]||x.t}));
+}
+const said=text=>joinNumbers(plainWords(text).filter(t=>t!=='~'&&!FILL.test(t)&&t!=='dollars'&&t!=='dollar').map(t=>({t,ws:[],opt:false}))).map(x=>x.t);
+const DAY=/^(mon|tues|wednes|thurs|fri|satur|sun)day|^(january|february|march|april|may|june|july|august|september|october|november|december|english|arabic)$/i;
+function expected(text,product){
+  const show=text.split(/\s+/).filter(Boolean),names=new Set((product||'').toLowerCase().split(/[^a-z0-9]+/));let start=true,ts=[];
+  show.forEach((w,i)=>{
+    const bare=w.replace(/^[^A-Za-z0-9$]+/,''),cap=/^[A-Z]/.test(bare)&&!/^I\b/.test(bare),key=bare.toLowerCase().replace(/[^a-z0-9].*$/,'');
+    const name=cap&&!DAY.test(bare)&&(!start||names.has(key)); /* invented names are often misheard, so they are not required */
+    for(const t of plainWords(w))if(!FILL.test(t)&&t!=='dollars'&&t!=='dollar')ts.push({t:t==='~'?'is':t,ws:[i],opt:name||t==='~'});
+    start=/[.!?…:]["'”)]*$/.test(w);
+  });
+  return{show,ts:joinNumbers(ts)};
+}
+function far(a,b){let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=q}return p[b.length]}
+const alike=(a,b,strict)=>a===b||(!/\d/.test(a+b)&&Math.min(a.length,b.length)>=(strict?6:4)&&far(a,b)<=(strict?1:Math.max(a.length,b.length)>=8?2:1));
+/* finds which written words were heard, in order; words repeated later also count */
+function compare(ts,heard,strict){
+  const hit=ts.map(()=>false),used=heard.map(()=>false);let last=-1;
+  for(let round=0;round<3;round++){
+    const A=ts.map((_,i)=>i).filter(i=>!hit[i]),B=heard.map((_,i)=>i).filter(i=>!used[i]);if(!A.length||!B.length)break;
+    const T=Array.from({length:A.length+1},()=>new Uint16Array(B.length+1));
+    for(let i=A.length-1;i>=0;i--)for(let j=B.length-1;j>=0;j--)T[i][j]=Math.max(T[i+1][j],T[i][j+1],alike(ts[A[i]].t,heard[B[j]],strict)?T[i+1][j+1]+1:0);
+    if(!T[0][0])break;
+    for(let i=0,j=0;i<A.length&&j<B.length;){if(alike(ts[A[i]].t,heard[B[j]],strict)&&T[i][j]===T[i+1][j+1]+1){hit[A[i]]=used[B[j]]=true;last=Math.max(last,B[j]);i++;j++}else if(T[i+1][j]>=T[i][j+1])i++;else j++}
+  }
+  const need=ts.map((x,i)=>i).filter(i=>!ts[i].opt),ok=need.filter(i=>hit[i]).length;
+  return{hit,last,need:need.length,ok,end:need.length?hit[need.at(-1)]:heard.length>0,nearEnd:need.length>3&&hit[need.at(-2)]};
+}
+
+/* ---------- practise aloud ---------- */
+let A=null; /* the running practice */
+const LIMIT={relaxed:.6,close:.8,every:1};
+const isMine=l=>cfg.aRole==='both'||l.w===cfg.aRole;
+function aloudOpen(){if(!S.call||busy)return;tts.stop();ear.stop();playing=false;A={i:0,phase:'ready',gen:0,score:{},missed:{}};render();scrollTo(0,0)}
+function aloudClose(){aloudHalt();A=null;render();scrollTo(0,0)}
+function aloudHalt(){if(!A)return;A.gen++;clearTimeout(A.timer);ear.stop();tts.stop()}
+function aloudGo(i,keep){
+  if(!A)return;const me=A;me.gen++;clearTimeout(me.timer);tts.stop();
+  const old=me.i;me.i=i;me.note='';
+  if(i>=S.call.lines.length){ear.stop();me.phase='done';render();$('#sum')?.scrollIntoView({block:'center'});return}
+  const g=me.gen,l=S.call.lines[i],live=()=>A===me&&me.gen===g;
+  me.exp=expected(l.en,S.product?.name);me.now=null;
+  if(!isMine(l)){
+    ear.stop();me.phase='speaking';aloudPaint(old);
+    const t0=Date.now();
+    tts.say(l.en,l.w).then(()=>{if(!live())return;const quick=Date.now()-t0<150; /* no voice in this browser: leave time to read */
+      me.timer=setTimeout(()=>live()&&aloudGo(i+1),quick?words(l.en)/WPM*60000:120)});
+  }else if(cfg.aRole==='both'&&cfg.aScroll==='steady'){
+    ear.stop();me.phase='steady';aloudPaint(old);me.timer=setTimeout(()=>live()&&aloudGo(i+1),Math.max(900,words(l.en)/(WPM*cfg.rate)*60000+350));
+  }else if(!ear.ok||me.noMic){me.phase='manual';aloudPaint(old)}
+  else{
+    me.phase='listening';
+    if(keep&&ear.on){aloudPaint(old);if(said(ear.text()).length>me.used)hearLine(ear.text());return}
+    me.used=0;aloudPaint(old);
+    ear.start({pause:1000,onText:t=>hearLine(t),onDone:t=>hearLine(t,true),onError:m=>{if(A!==me)return;me.noMic=true;me.phase='manual';me.note=m;aloudPaint()}});
+  }
+}
+function hearLine(text,quiet){
+  const me=A;if(!me||me.phase!=='listening')return;
+  const all=said(text),r=compare(me.exp.ts,all.slice(me.used),cfg.aMatch==='every'),enough=r.ok>=Math.ceil(r.need*LIMIT[cfg.aMatch])&&(r.need>0||all.length>me.used);
+  me.now=r;clearTimeout(me.timer);
+  const finish=()=>{if(A!==me||me.now!==r)return;
+    me.score[me.i]=r.need?r.ok/r.need:1;
+    me.missed[me.i]=[...new Set(me.exp.ts.flatMap((x,k)=>r.hit[k]||x.opt?[]:x.ws))].map(k=>me.exp.show[k].replace(/^[^\w$]+|[^\w%]+$/g,''));
+    me.used+=r.last+1;aloudGo(me.i+1,true)};
+  if(enough&&r.end){me.note='';paintWords();me.timer=setTimeout(finish,180);return}
+  if(enough&&(quiet||r.nearEnd)){paintWords();if(quiet)finish();else me.timer=setTimeout(finish,900);return}
+  if(quiet&&r.need<2&&all.length>me.used)return finish(); /* a one-word line, often a name */
+  if(quiet&&all.length>me.used)me.note=r.ok?'Say the marked words again, or repeat the whole line.':'I heard something different. Try the line again.';
+  else if(!quiet)me.note='';
+  paintWords(quiet);
+}
+function aloudStart(){A.noMic=false;aloudGo(A.i>=S.call.lines.length?0:A.i)}
+function aloudPause(){if(!A)return;if(A.phase==='paused')return aloudGo(A.i);if(['ready','done'].includes(A.phase))return;aloudHalt();A.phase='paused';aloudPaint()}
+function aloudHear(){const me=A;if(!me)return;aloudHalt();const g=me.gen,l=S.call.lines[me.i];me.phase='example';aloudPaint();tts.say(l.en,l.w).then(()=>{if(A===me&&me.gen===g)aloudGo(me.i)})}
+const APHASE={ready:'Choose your part, then start',speaking:'Listen',listening:'Your turn. Read the line aloud.',steady:'Read both parts aloud',manual:'Your turn. Read the line, then press Next line.',paused:'Paused',example:'Listen to your line first',done:'You reached the end'};
+function aloudLine(i){
+  const l=S.call.lines[i],on=A.i===i&&!['ready','done'].includes(A.phase),mine=isMine(l),sc=A.score[i];
+  const who=(l.w==='s'?'Salesperson':'Customer')+(mine?' (you)':'');
+  return h('div',{class:`turn ${l.w} al${on?' on':''}${A.i>i&&A.phase!=='ready'?' past':''}`,id:'al'+i},h('div',{class:'time'},lineTime(i)),
+    h('div',{class:'bubble',role:'button',tabindex:'0',title:'Start from this line',onclick:()=>aloudGo(i),onkeydown:e=>{if(e.key==='Enter')aloudGo(i)}},
+      h('div',{class:'row who'},who,sc!=null&&h('span',{class:'push'},Math.round(sc*100)+'%')),
+      h('p',{class:'en'},on&&mine?expected(l.en,'').show.map((w,k)=>[h('span',{class:'aw','data-k':k},w),' ']):l.en)));
+}
+function paintWords(quiet){
+  const e=$('#al'+A.i);if(e&&A.now){const st={};A.exp.ts.forEach((x,k)=>x.ws.forEach(w=>{const v=A.now.hit[k]?1:x.opt?0:-1;st[w]=w in st?Math.min(st[w]||v,v||st[w]):v}));
+    const lastHit=Math.max(-1,...Object.keys(st).filter(k=>st[k]===1).map(Number));
+    for(const w of e.querySelectorAll('.aw')){const v=st[w.dataset.k];w.className='aw'+(v===1||(v!==-1&&+w.dataset.k<lastHit)?' hit':v===-1&&(quiet||A.note)?' miss':'')}}
+  const n=$('#anote');if(n)n.textContent=A.note||'';
+}
+function aloudPaint(old){
+  if(!A||tab!=='training')return;
+  for(const k of new Set([old,A.i]))if(k!=null){const o=$('#al'+k);if(o)o.replaceWith(aloudLine(k))}
+  for(const e of document.querySelectorAll('.al'))e.classList.toggle('past',+e.id.slice(2)<A.i&&A.phase!=='ready');
+  $('#abar')?.replaceWith(aloudBar());
+  $('#al'+A.i)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'});
+}
+function aloudBar(){
+  const run=!['ready','done'].includes(A.phase),mine=['listening','manual','steady'].includes(A.phase),n=S.call.lines.length;
+  return h('section',{class:'live '+A.phase,id:'abar','aria-label':'Practise aloud controls'},
+    h('div',{class:'state'},h('span',{class:'dot'}),h('span',{role:'status'},APHASE[A.phase]),run&&h('span',{class:'push muted small',style:'font-variant-numeric:tabular-nums'},`Line ${Math.min(A.i+1,n)} of ${n}`)),
+    h('p',{class:'small',id:'anote',role:'alert'},A.note||''),
+    h('div',{class:'row'},
+      !run&&btn(A.phase==='done'?'Start again':'Start',()=>{if(A.phase==='done'){A.score={};A.missed={};A.i=0}aloudStart()},'main'),
+      run&&btn(A.phase==='paused'?'Continue':'Pause',aloudPause,A.phase==='paused'?'main':''),
+      run&&A.i>0&&btn('Back',()=>aloudGo(A.i-1)),
+      run&&btn(A.phase==='manual'?'Next line':'Skip line',()=>aloudGo(A.i+1),A.phase==='manual'?'main':''),
+      mine&&tts.ok&&btn('Hear my line',aloudHear),
+      run&&h('span',{class:'muted small'},h('kbd',{},'Space'),' pause ',h('kbd',{},'→'),' skip ',h('kbd',{},'←'),' back'),
+      btn('Close',aloudClose,'push')));
+}
+function aloudSummary(){
+  const v=Object.values(A.score);if(!v.length)return h('div',{class:'panel',id:'sum'},h('h2',{},'Well done, you read the whole call'));
+  const c={};for(const w of Object.values(A.missed).flat())if(w){const k=w.toLowerCase();c[k]=(c[k]||0)+1}
+  const top=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,15);
+  return h('section',{class:'panel stack',id:'sum'},h('div',{class:'row'},h('div',{class:'score'},Math.round(v.reduce((a,b)=>a+b,0)/v.length*100)+'%'),h('div',{},h('h2',{},'Words heard correctly'),h('p',{class:'muted'},`${v.length} ${v.length===1?'line':'lines'} read aloud.`))),
+    top.length>0&&h('div',{class:'stack'},h('h3',{},'Words to practise'),h('div',{class:'row'},top.map(([w,n])=>btn(w+(n>1?` × ${n}`:''),()=>{tts.stop();tts.say(w,'s')},'sm'))),h('p',{class:'muted small'},'Press a word to hear it. This is based on what your browser heard, and it can mishear correct words.')));
+}
+function aloudScreen(){
+  const put=k=>v=>{cfg[k]=v;saveCfg();const at=A.i;aloudHalt();A.i=at>=S.call.lines.length?0:at;A.phase='ready';A.note='';render()};
+  const run=!['ready','done'].includes(A.phase),rv=h('span',{class:'muted small'},cfg.rate.toFixed(2)+' × speed');
+  return[
+    !run&&h('section',{class:'panel stack'},h('h2',{},'Practise aloud'),
+      h('p',{class:'muted'},cfg.aRole==='both'?(cfg.aScroll==='voice'?'Read both parts aloud. The page follows your voice and moves down by itself.':'Read both parts aloud. The page moves down at a steady speed, without the microphone.'):`The app speaks the ${cfg.aRole==='s'?'customer':'salesperson'}. When you finish reading your line, the next one starts by itself.`),
+      seg('I am',cfg.aRole,[['s','The salesperson'],['c','The customer'],['both','Both']],put('aRole')),
+      cfg.aRole==='both'&&seg('Move down',cfg.aScroll,[['voice','Following my voice'],['steady','At a steady speed']],put('aScroll')),
+      !(cfg.aRole==='both'&&cfg.aScroll==='steady')&&sel('How closely I must match the line',cfg.aMatch,[['relaxed','Relaxed: most of the words'],['close','Close: a few words can differ'],['every','Every word']],put('aMatch'),'amatch'),
+      h('div',{class:'field'},h('label',{for:'arate'},'Speed'),h('input',{type:'range',id:'arate',min:'0.6',max:'1.3',step:'0.05',value:cfg.rate,oninput:e=>{cfg.rate=+e.target.value;rv.textContent=cfg.rate.toFixed(2)+' × speed';saveCfg()}}),rv),
+      !ear.ok&&!(cfg.aRole==='both'&&cfg.aScroll==='steady')&&h('p',{class:'notice'},'This browser cannot hear your speech. Use Chrome or Edge, or press Next line after each line.'),
+      h('p',{class:'muted small'},'Press any line in the call to start from there.')),
+    A.phase==='done'&&aloudSummary(),
+    h('section',{class:'panel'},h('div',{class:'track'},S.call.lines.map((l,i)=>[l.stage&&h('div',{class:'stage'},l.stage),aloudLine(i)]))),
+    aloudBar()];
+}
+
+/* ---------- test: live call ---------- */
+let L=null; /* the live call; S.test keeps the result */
+const PHASE={listening:'Your turn. Speak now.',typing:'Your turn. Type your answer.',thinking:'The customer is thinking',speaking:'The customer is speaking',error:'The call is paused'};
+function startTest(){
+  if(!needKey()||!S.product)return;
+  if(S.test&&!confirm('This replaces your last test. Export it first if you want to keep it. Continue?'))return;
+  stopAll();err='';
+  const type=setup.customer==='surprise'?pick(Object.keys(CUST)):setup.customer;
+  const first=setup.dir==='outbound'?pick(['Hello?','Hello, who is this?','Yes, hello?']):pick([`Hi, I saw your page about ${S.product.name}. Can you tell me more?`,`Hello, I'm calling about ${S.product.name}. I have a few questions.`]);
+  L={...cleanMeta(setup),type,lines:[],t0:Date.now(),hints:0,phase:'speaking',ctl:new AbortController(),gen:0,heard:'',hint:'',mic:cfg.useMic&&ear.ok,lag:0};
+  S.test=null;L.lines.push(cleanLine({w:'c',en:first}));
+  L.tick=setInterval(()=>{const e=$('#timer');if(e&&L)e.textContent=clock((Date.now()-L.t0)/1000)+' of '+L.mins+':00'},500);
+  render();const me=L,g=L.gen;tts.say(first,'c').then(()=>{if(L===me&&me.gen===g)yourTurn()});
+}
+function yourTurn(msg){
+  if(!L)return;L.heard='';L.draft='';
+  if(L.mic){L.phase='listening';
+    ear.start({pause:cfg.pause,onText:t=>{if(!L)return;L.heard=t;const e=$('#heard');if(e)e.textContent=t},onDone:t=>sendTurn(t),onError:m=>{if(!L)return;L.mic=false;L.phase='typing';L.note=m;renderLive()}});
+  }else L.phase='typing';
+  L.note=msg||'';renderLive();
+}
+function sendTurn(t){
+  if(!L||!['listening','typing'].includes(L.phase))return;
+  t=(t||'').trim();if(!t)return;
+  ear.stop();L.lines.push(cleanLine({w:'s',en:t}));L.hint='';customerTurn();
+}
+function customerRole(L){
+  const p=S.product;
+  return `You are a CUSTOMER on a live phone call. You are not the salesperson and never coach them. Stay in character.
+${DIR[L.dir]} You are ${CUST[L.type]}. Invent a realistic name, situation, need and budget, and stay consistent.
+${L.dir==='inbound'?`You saw this online: ${p.name}: ${p.oneLine}. The page showed $${p.price}.`:`You have not heard of ${p.name}. It is about: ${p.oneLine} You learn details only from the salesperson.`}
+The salesperson is ${ROLE[L.role]}. ${L.role==='setter'?'If they earn your interest, agree to a meeting time.':'Buy only if they earn it by understanding you and answering your doubts.'}
+React to exactly what they just said. If they are vague, ask. If they claim something big, ask for proof. If they pressure you, resist. If they do well, warm up gradually.
+Keep every reply short like real speech: 1 or 2 sentences, at most 30 words. Usually ask or say only one thing. ${LEVEL[L.level]}
+Their words come from speech recognition and they are learning English: be patient with small mistakes. If you truly cannot understand, ask them to repeat.
+Never mention haram things such as interest-based loans, alcohol or gambling.`;
+}
+function customerPrompt(){
+  const left=L.mins*60-(Date.now()-L.t0)/1000;
+  return `${customerRole(L)}
+Output only the spoken words, with no names, labels or stage directions.
+${left<L.mins*9?'You must leave very soon: move to a decision or a next step now.':''}
+When the conversation has clearly finished and you both said goodbye, or you want to hang up, add [END] after your last words.`;
+}
+async function customerTurn(){
+  const me=L,g=++L.gen,t0=performance.now();tts.stop();L.phase='thinking';L.note='';
+  const line=cleanLine({w:'c',en:'…'});L.lines.push(line);renderLive(true);
+  let full='',spoken=0,chain=Promise.resolve(),first=true;
+  const live=()=>L===me&&me.gen===g;
+  const clean=()=>full.replace(/\[[^\]]*\]?/g,'').replace(/^\s*(customer|client)\s*:\s*/i,'').replace(/[*_]/g,'');
+  const speak=s=>{s=s.trim();if(!s)return;chain=chain.then(()=>{if(live())return tts.say(s,'c',()=>{if(first){first=false;me.lag=(performance.now()-t0)/1000;const e=$('#lag');if(e)e.textContent=`Reply started in ${me.lag.toFixed(1)} s`}})})};
+  const push=end=>{const t=clean();line.en=t.trim()||'…';const e=$('#livelast .en');if(e)e.textContent=line.en;
+    for(;;){const rest=t.slice(spoken),m=rest.match(/^[\s\S]*?[.!?…]["')]?(?=\s)/);if(!m||/\b(Mr|Mrs|Ms|Dr)\.$/.test(m[0]))break;spoken+=m[0].length;speak(m[0])}
+    if(end)speak(t.slice(spoken))};
+  const msgs=[{role:'user',text:'(The phone call connects.)'},...me.lines.slice(0,-1).map(l=>({role:l.w==='c'?'assistant':'user',text:l.en}))];
+  try{
+    await ask('talk',{system:customerPrompt(),msgs,max:700,signal:me.ctl.signal,onText:t=>{if(!live())return;full+=t;if(me.phase!=='speaking'){me.phase='speaking';renderState()}push(false)}});
+  }catch(e){
+    if(!live())return;
+    if(!clean().trim()){me.lines.pop();fail(e);me.phase='error';me.note=err;err='';return renderLive(true)}
+  }
+  if(!live())return;
+  push(true);await chain;if(!live())return;
+  if(/\[END/i.test(full))return endTest();
+  yourTurn();
+}
+function interrupt(){if(L?.phase!=='speaking')return;L.gen++;tts.stop();const l=L.lines[L.lines.length-1];if(l.en==='…')L.lines.pop();yourTurn();}
+async function askHint(){
+  if(!L||L.hintBusy)return;const me=L;me.hintBusy=true;me.hints++;me.hint='Thinking of a hint…';renderLive();
+  try{me.hint=(await ask('help',{system:`You are a sales coach whispering to a learner. ${HONEST}`,max:1500,msgs:[{role:'user',text:`${productText(S.product)}\nThe learner is ${ROLE[me.role]}.\n${plain(me.lines)}\n\nGive one hint for their next answer: what to aim for, and one useful fact or question type. Max 25 simple English words, then the same hint in Arabic on a new line. Do not write the full answer for them.`}]})).replace(/[*_#]/g,'').trim()}
+  catch(e){fail(e);me.hint=err;err=''}
+  me.hintBusy=false;if(L===me)renderLive();
+}
+async function endTest(){
+  if(!L)return;const t=L;clearInterval(t.tick);t.gen++;t.ctl.abort();ear.stop();tts.stop();
+  t.lines=t.lines.filter(l=>l.en!=='…');
+  S.test={...cleanMeta(t),lines:t.lines,secs:Math.round((Date.now()-t.t0)/1000),hints:t.hints,report:null,over:true};L=null;saveS();
+  if(S.test.lines.filter(l=>l.w==='s').length<2){err='The call was too short to score. Give at least two answers to get a report.';return render()}
+  makeReport();
+}
+async function makeReport(){
+  if(!needKey())return;
+  const t=S.test,ctl=new AbortController();setBusy({what:'report',text:'Preparing your report',pct:60,ctl});err='';render();
+  try{
+    t.report=await getJSON('train',{shape:SHAPE.report,onModel:tellModel,system:`You are an honest, encouraging sales and English coach for an Arabic speaker. Do not flatter: give fair scores based only on the transcript. ${HONEST}\n${HALAL}\n${JSONONLY}`,signal:ctl.signal,
+      msgs:[{role:'user',text:`${productText(S.product)}\n\nThe learner was ${ROLE[t.role]}. ${DIR[t.dir]}\nTRANSCRIPT\n${plain(t.lines)}\n\nThe learner's lines come from speech recognition: ignore punctuation, capitals and words that look misheard. Quote the learner exactly in every "said".
+JSON: {"score":0 to 100,"outcome":"what was achieved: ${t.role==='setter'?'meeting booked, follow-up or no':'sale, follow-up or no'}, in one sentence","summaryAr":"3 or 4 sentences in Arabic with the most important advice","skills":[{"name":"Opening","score":"1 to 5","note":"one simple sentence with evidence"}, then the same for "Questions", "Listening", "Explaining value", "Handling objections", "${t.role==='setter'?'Booking the meeting':'Asking for the decision'}"],"strengths":["up to 3"],"honesty":[{"said":"","problem":"not on the page, misleading or pressure","better":"honest version"}],"english":[{"said":"","correct":"","whyAr":"short Arabic reason"}],"better":[{"said":"weak line","better":"stronger line","why":"short reason"}],"next":"the one thing to practise next"}`}]},
+      j=>{const r=cleanReport(j);return r&&r.skills.length?r:null});
+    saveS();
+  }catch(e){fail(e)}
+  if(busy?.ctl===ctl)busy=null;render();
+}
+
+/* ---------- test in a voice app (ChatGPT, Gemini or another one) ---------- */
+let V=store.get('truecall_voice',null);
+const keepV=()=>store.set('truecall_voice',V);
+const newTest=()=>setup.testIn==='voice'?startVoice():startTest();
+function startVoice(from){
+  if(!S.product)return;
+  if(!from&&S.test&&!confirm('When you finish, this call replaces your last test. Export it first if you want to keep it. Continue?'))return;
+  const type=from?from.type:setup.customer==='surprise'?pick(Object.keys(CUST)):setup.customer;
+  V={...cleanMeta(from||setup),type,product:S.product.name,before:from?from.lines.filter(l=>l.en!=='…'):[],hints:from?from.hints:0,val:'',err:'',cutSeen:'',c1:false,c2:false};
+  stopAll();err='';keepV();render();scrollTo(0,0);
+}
+function moveToVoice(){if(L){const l=L;startVoice(l)}}
+function voiceRole(){
+  const first=V.dir==='outbound'?'Hello?':`Hi, I saw your page about ${V.product}. Can you tell me more?`;
+  return `Let us do a spoken role play so I can practise sales calls in English. I am the SALESPERSON.
+${customerRole(V)}
+The call should last about ${V.mins} minutes. After about ${Math.max(1,Math.round(V.mins*.85))} minutes, move to a decision or a next step.
+${V.before.length?`We already started this call. Conversation so far:\n${plain(V.before)}\nContinue from exactly this point.`:''}
+RULES FOR THE ROLE PLAY
+Speak only English. Do not praise me, correct me or explain anything during the call.
+If I say "hint please", give me one short hint, then go back to being the customer.
+If I say "end call", stop the role play, say only "Call ended", and wait for my written request.
+Now answer this message only with: Ready. Then I will turn on voice mode and say "start". ${V.before.length?'When I say "start", reply as the customer to the last thing the salesperson said.':`When I say "start", say: "${first}"`}`;
+}
+const voiceSample=()=>JSON.stringify({...sample(SHAPE.report),lines:[{w:'c',en:'customer words'},{w:'s',en:'salesperson words'}]});
+function voiceReport(){
+  return `${TOP}
+
+The role play is finished. Stop being the customer. Now be an honest, encouraging sales and English coach for me, an Arabic speaker. Do not flatter: give fair scores based only on what I really said in our conversation above. ${HONEST}
+${HALAL}
+
+${productText(S.product)}
+
+I was ${ROLE[V.role]}. ${DIR[V.dir]}
+${V.before.length?`The call started in another app with these lines. Use them for the report, but do not repeat them in "lines":\n${plain(V.before)}\n`:''}
+Fields:
+lines: the full role play from this chat, in order. w is "c" for the customer or "s" for me. Copy my words exactly as I said them, with my mistakes. Leave out "start", "end call" and hints. If you cannot see our spoken conversation, use an empty list and never invent it.
+score: 0 to 100. outcome: ${V.role==='setter'?'meeting booked, follow-up or no':'sale, follow-up or no'}, in one sentence. summaryAr: 3 or 4 sentences in Arabic with the most important advice.
+skills: score 1 to 5 and one simple sentence with evidence for each of: Opening, Questions, Listening, Explaining value, Handling objections, ${V.role==='setter'?'Booking the meeting':'Asking for the decision'}.
+strengths: up to 3. honesty: claims of mine that are not on the product page, mislead or pressure, with an honest version; empty list if none. english: my real English mistakes, with a short Arabic reason; ignore punctuation and words that look misheard. better: my weak lines said stronger. next: the one thing to practise next.
+
+${howTo(voiceSample())}`;
+}
+function finishVoice(){
+  const v=V;v.request=voiceReport();
+  const r=readAnswer(v,j=>{
+    const lines=arr(j.lines).map(cleanLine).filter(Boolean),rep=cleanReport(j);
+    if(Array.isArray(j.lines)&&!lines.length){v.err='The AI could not see your spoken conversation. End voice mode, check that the conversation is written in the chat, then send the report request again in that same chat.';return null}
+    return lines.some(l=>l.w==='s')&&rep.skills.length?{lines,rep}:null});
+  delete v.request;
+  if(!r){keepV();render();$('#pasted')?.focus();return}
+  const all=norm([...v.before,...r.lines]);
+  S.test={...cleanMeta(v),lines:all,secs:0,hints:v.hints,report:r.rep,voice:true,over:true};
+  V=null;keepV();saveS();err='';render();scrollTo(0,0);
+}
+function voicePanel(){
+  const link=(t,u)=>h('a',{href:u,target:'_blank',rel:'noopener noreferrer'},t);
+  const copy=(flag,label,make)=>btn(V[flag]?'Copied. Copy again':label,async()=>{const t=make();if(await copyText(t)){V[flag]=true;V.err=''}else V.err='Your browser blocked copying. Open “See the texts” below and copy the text yourself.';keepV();render()},V[flag]?'':'main');
+  const ta=h('textarea',{id:'pasted','aria-label':'AI answer',rows:'5',placeholder:'Paste the full answer here (Ctrl + V)',value:V.val,oninput:e=>{V.val=e.target.value},onpaste:()=>setTimeout(()=>{V.val=ta.value;finishVoice()},0)});
+  return h('section',{class:'panel stack',id:'voice'},
+    h('div',{class:'row'},h('h2',{},'Call in a voice app'),h('span',{class:'muted small'},`${V.role==='setter'?'Appointment setter':'Closer'}, ${V.dir}, about ${V.mins} min`),btn('Cancel',()=>{if(!confirm('Cancel this voice call? Its conversation will not be saved here.'))return;V=null;keepV();render()},'sm push')),
+    V.before.length>0&&h('p',{class:'notice'},'Your call continues from where it stopped. The customer already knows what you both said.'),
+    h('ol',{class:'steps'},
+      h('li',{},h('div',{class:'row'},copy('c1','Copy customer role',voiceRole))),
+      h('li',{},'Paste it into a new chat in ',link('ChatGPT','https://chatgpt.com/'),', ',link('Gemini','https://gemini.google.com/'),' or another app with voice, and send it. It should answer “Ready”.'),
+      h('li',{},'Turn on voice mode in that same chat and say ',h('b',{},'start'),'. To use your phone, open the same chat there.'),
+      h('li',{},'Have the call. Say ',h('b',{},'hint please'),' for help, and ',h('b',{},'end call'),' when you finish.'),
+      h('li',{},'Close voice mode, then: ',h('div',{class:'row',style:'margin-top:.5rem'},copy('c2','Copy report request',voiceReport))),
+      h('li',{},'Paste it as a normal message in the same chat. Press the copy button on its code block and paste it here:',ta)),
+    V.err&&h('p',{class:'notice bad',role:'alert'},V.err),fixBtn(V,fixText(voiceSample())),
+    h('div',{class:'row'},btn('Show my report',finishVoice,V.c2?'main':'')),
+    h('details',{class:'small'},h('summary',{},'See the texts'),h('textarea',{readonly:true,rows:'7','aria-label':'Customer role text',value:voiceRole()}),h('textarea',{readonly:true,rows:'7','aria-label':'Report request text',value:voiceReport()})));
+}
+
+/* ---------- screens ---------- */
+function needKey(){if(cfg.geminiKey)return true;tab='settings';render();toast('Add your Gemini key first');return false}
+function removeCall(k){
+  if(!confirm(k==='call'?'Delete this training call? The product stays. This cannot be undone.':'Delete this test and its report? This cannot be undone.'))return;
+  stopAll();playing=false;S[k]=null;if(k==='call')ui={};gloss={};err='';saveS();render();scrollTo(0,0);toast(k==='call'?'Call deleted':'Test deleted');
+}
+function removeProduct(){
+  const more=S.call&&S.test?' Its training call and test will be deleted too.':S.call?' Its training call will be deleted too.':S.test?' Its test will be deleted too.':'';
+  if(!confirm('Delete this product?'+more+' This cannot be undone.'))return;
+  stopAll();playing=false;S=blank();ui={};gloss={};err='';saveS();render();scrollTo(0,0);toast('Product deleted');
+}
+function stopAll(){if(A){aloudHalt();A=null}busy?.ctl.abort();busy=null;ear.stop();tts.stop();if(L){clearInterval(L.tick);L.gen++;L.ctl.abort();L=null}}
+function sel(label,val,opts,fn,id){return h('div',{class:'field'},h('label',{for:id},label),(()=>{const s=h('select',{id,onchange:e=>fn(e.target.value)},opts.map(([v,t])=>h('option',{value:v},t)));s.value=val;return s})())}
+function seg(label,val,opts,fn){const g=h('div',{class:'seg',role:'group','aria-label':label},opts.map(([v,t])=>h('button',{type:'button','aria-pressed':String(v===val),onclick:e=>{fn(v);for(const b of g.children)b.setAttribute('aria-pressed',String(b===e.target))}},t)));return h('div',{class:'field'},h('span',{class:'lab'},label),g)}
+function renderSetup(){
+  const put=k=>v=>{setup[k]=v;saveSetup()};
+  const lab=()=>`${setup.mins} min, about ${(setup.mins*WPM).toLocaleString('en')} words`;
+  const out=h('span',{class:'muted small'},lab());
+  const lock=!!L||!!busy||(!!V&&tab==='test');
+  const src=tab==='training'&&h('div',{class:'field'},seg('Who writes the training',setup.source,[['auto','My keys'],['paste','Copy and paste']],v=>{put('source')(v);render()}),setup.source==='paste'&&h('span',{class:'muted small'},'Free with any AI chat. No key needed. Up to 7 minutes is one answer. Longer calls come in parts.'));
+  const where=tab==='test'&&h('div',{class:'field'},seg('Where you talk',setup.testIn,[['app','In TrueCall'],['voice','Voice app']],v=>{put('testIn')(v);render()}),setup.testIn==='voice'&&h('span',{class:'muted small'},'ChatGPT, Gemini or similar. No key needed.'));
+  const box=h('fieldset',{class:'stack',disabled:lock,style:'border:0;padding:0;margin:0;min-width:0'},
+    sel('Role',setup.role,[['setter','Appointment setter'],['closer','Closer']],put('role'),'role'),
+    seg('Call direction',setup.dir,[['outbound','Outbound'],['inbound','Inbound']],put('dir')),
+    sel('Vocabulary',setup.level,[['recommended','Recommended by the app'],['easy','Easy'],['medium','Medium'],['advanced','Advanced']],put('level'),'level'),
+    h('div',{class:'field'},h('label',{for:'mins'},'Call duration'),h('input',{type:'range',id:'mins',min:'2',max:'30',step:'1',value:setup.mins,oninput:e=>{setup.mins=+e.target.value;out.textContent=lab();saveSetup()}}),out),
+    sel('Customer',setup.customer,[['surprise','Surprise me'],['friendly','Friendly'],['busy','Busy'],['skeptical','Skeptical'],['price','Focused on price'],['undecided','Undecided']],put('customer'),'customer'),
+    h('div',{class:'field'},h('label',{for:'niche'},'Niche (optional)'),h('input',{type:'text',id:'niche',placeholder:'Empty means random',maxlength:'200',value:setup.niche,oninput:e=>{setup.niche=e.target.value;saveSetup()}})),
+    src,where,
+    btn(S.product?'Generate a new product':'Generate a product',makeProduct,S.product?'':'main'));
+  $('#setup').replaceChildren(box);
+}
+function productNode(open){
+  const p=S.product,list=(t,a)=>h('div',{},h('h3',{},t),h('ul',{},a.map(x=>h('li',{},x))));
+  return h('details',{class:'panel product',open},h('summary',{},open?'Product page: study it before the call':'Product page'),
+    h('div',{class:'body'},h('h2',{},p.name),h('div',{class:'row'},h('span',{class:'price'},'$'+p.price.toLocaleString('en')),h('span',{class:'muted'},p.niche)),
+      p.page.map(x=>h('p',{},x)),h('div',{class:'facts'},list('Included',p.included),list('Limits to be honest about',p.limits)),
+      h('p',{},h('b',{},'Good for: '),p.goodFor),h('p',{},h('b',{},'Not for: '),p.notFor),h('p',{},h('b',{},'Payment: '),p.payment),!L&&h('div',{},btn('Delete product',removeProduct,'sm end',{class:'btn sm end delp',disabled:!!busy}))));
+}
+/* long calls: one request, the learner writes "next" in the chat, and each part goes in the same box */
+function pasteParts(o){
+  return new Promise((yes,no)=>{
+    const p={isParts:true,later:!!S.call,from:o.from,at:o.from,total:o.total,lines:o.lines,note:o.note||'',val:'',err:'',fix:false,cutSeen:'',copied:false,request:o.request(o.from,o.lines),restartText:''};
+    const end=early=>{if(busy)delete busy.paste;yes({lines:p.lines,early})};
+    o.signal.addEventListener('abort',()=>{if(busy)delete busy.paste;no(new DOMException('Stopped','AbortError'))});
+    p.fixText=()=>`Send part ${p.at+1} again.\n`+fixText(partShape(p.at+1));
+    p.fresh=()=>o.request(p.at,p.lines);
+    p.stop=()=>end(true);
+    p.use=()=>{
+      const want=p.at+1;
+      const got=readAnswer(p,j=>{
+        const l=arr(j.lines).map(cleanLine).filter(Boolean),n=Number(j.part)||0;if(l.length<4||new Set(l.map(x=>x.w)).size<2)return null;
+        const old=new Set(p.lines.map(x=>x.en)),same=l.filter(x=>old.has(x.en)).length>l.length/2;
+        if(same||(n&&n<want)){p.err=`${n&&n<want?'Part '+n+' is':'These lines are'} already added. Paste part ${want} now.`;return null}
+        if(n>want){p.err=`This is part ${n}. Paste part ${want} first.`;return null}
+        return l});
+      if(got){
+        p.lines=o.join(p.lines,got);p.at++;p.val='';p.cutSeen='';p.copied=false;o.keep(p.lines);
+        if(p.at>=p.total)return end(false);
+        toast(`Part ${want} added. Now get part ${p.at+1}.`);
+      }
+      busy.pct=8+80*p.at/p.total;drawBusy();$('#pasted')?.focus({preventScroll:true});$('#busy')?.scrollIntoView({block:'nearest'});
+    };
+    busy.paste=p;render();$('#busy')?.scrollIntoView({block:'nearest'});
+  });
+}
+const partShape=n=>JSON.stringify({part:n,...sample(SHAPE.call)});
+function partsNode(p){
+  const n=p.at+1,first=p.at===p.from;
+  const ta=h('textarea',{id:'pasted','aria-label':`Paste part ${n} here`,rows:'5',placeholder:`Paste part ${n} here (Ctrl + V)`,value:p.val,oninput:e=>p.val=e.target.value,onpaste:()=>setTimeout(()=>{p.val=ta.value;p.use()},0)});
+  const link=(t,u)=>h('a',{href:u,target:'_blank',rel:'noopener noreferrer'},t);
+  const copy=(label,text,cls,done)=>btn(label,async e=>{const b=e.target;if(await copyText(text())){b.textContent='Copied';done?.()}else{p.err='Your browser blocked copying. Open “See the request” and copy the text yourself.';drawBusy()}},cls);
+  return h('div',{class:'panel stack',id:'busy'},
+    h('div',{class:'row'},h('h2',{role:'status'},`Paste part ${n} of ${p.total} now`),btn('Cancel',cancelBusy,'sm push')),
+    h('ol',{class:'parts','aria-label':'Parts of the call'},Array.from({length:p.total},(_,i)=>h('li',{class:i<p.at?'done':i===p.at?'now':'','aria-current':i===p.at?'step':null},h('b',{},`Part ${i+1}`),h('span',{},i<p.at?'Added':i===p.at?'Paste now':'Waiting')))),
+    p.note&&first&&h('p',{},p.note),
+    first?h('ol',{class:'steps'},
+      h('li',{},h('div',{class:'row'},copy('Copy request',()=>p.request,'main'),h('span',{class:'muted small'},'You copy this only once.'))),
+      h('li',{},'Paste it into any AI chat and send it: ',link('DeepSeek','https://chat.deepseek.com/'),', ',link('ChatGPT','https://chatgpt.com/'),', ',link('Gemini','https://gemini.google.com/'),', ',link('Claude','https://claude.ai/'),' or another one.'),
+      h('li',{},`Press the copy button on its code block and paste part ${n} here:`,ta))
+    :h('ol',{class:'steps'},
+      h('li',{},h('div',{class:'row'},'In the same AI chat, write ',h('b',{},'next'),' and send it.',copy('Copy “next”',()=>'next','sm'))),
+      h('li',{},`Press the copy button on the new code block and paste part ${n} here:`,ta)),
+    p.err&&h('p',{class:'notice bad',role:'alert'},p.err),fixBtn(p,p.fix?p.fixText():''),
+    h('div',{class:'row'},btn(`Add part ${n}`,()=>p.use(),''),p.at>0&&btn(`Practise with ${p.at===1?'part 1':'parts 1 to '+p.at} only`,()=>p.stop())),
+    h('details',{class:'small'},h('summary',{},first?'See the request':'Is the AI not continuing?'),
+      first?h('textarea',{readonly:true,rows:'8','aria-label':'Request text',value:p.request})
+      :h('div',{class:'stack',style:'margin-top:.5rem'},h('p',{},`Open a new chat, in any AI, and send this request. It includes what you already added and continues from part ${n}.`),h('div',{},copy(`Copy request from part ${n}`,p.fresh,'sm')))));
+}
+function cancelBusy(){
+  if(busy?.paste?.isParts&&busy.paste.at>busy.paste.from&&!confirm('Cancel and lose the parts you added in this box?'))return;
+  stopAll();if(S.call&&!S.call.done){S.call.done=true;S.call.check='You stopped the call before it was complete.'}saveS();render();
+}
+function busyNode(){const p=busy.paste;if(p?.isParts)return partsNode(p);return h('div',{class:'panel stack',id:'busy'},h('div',{class:'row'},h('b',{role:'status'},p?busy.text.replace('Writing','Copy and paste:').replace('the call','whole call').replace('a product page','product page'):busy.text),!p&&h('span',{class:'muted small',id:'secs',style:'font-variant-numeric:tabular-nums'},busyInfo()),btn('Cancel',cancelBusy,'sm push')),h('div',{class:'bar'},h('i',{style:`width:${busy.pct}%`})),p&&pasteNode(p),!p&&busy.what==='product'&&h('div',{id:'draft',class:'stack',style:'max-width:72ch'}))}
+function renderBusy(){const o=$('#busy');if(busy&&o)o.replaceWith(busyNode());else if(!busy){o?.remove();const c=$('#check');if(c)c.textContent=S.call?.check||'';$('#stepbar')?.replaceWith(stepBar());renderSetup();for(const a of document.querySelectorAll('#again,#del,.delp,#aloud'))a.disabled=false}}
+const errNode=()=>err&&h('div',{class:'notice bad',role:'alert'},h('p',{},err),btn('Dismiss',()=>{err='';render()},'sm'));
+const noProduct=()=>!busy&&h('div',{class:'panel center'},h('h2',{},'Start with something to sell'),h('p',{class:'muted'},'Choose your options on the left, then generate a product worth $1,000 or more. Read it carefully: honest answers depend on knowing it well.'),btn('Generate a product',makeProduct,'main'));
+
+function trainingScreen(){
+  if(!S.product)return[errNode(),busy&&busyNode(),noProduct()];
+  if(A&&S.call&&!busy)return aloudScreen();
+  const c=S.call,out=[errNode(),productNode(!c)];
+  if(!c&&!busy)out.push(h('div',{class:'row'},btn('Simulate call',makeCall,'main'),h('span',{class:'muted'},'Press it when you know the product well.')));
+  const below=busy?.paste?.later;
+  if(busy&&!below)out.push(busyNode());
+  if(c)out.push(h('section',{class:'panel stack'},
+    h('div',{class:'row'},h('h2',{},'Training call'),h('span',{class:'muted small',id:'meta'},metaText()),h('div',{class:'row push'},btn('Simulate another call',makeCall,'sm',{id:'again',disabled:!!busy}),btn('Delete call',()=>removeCall('call'),'sm end',{id:'del',disabled:!!busy}))),
+    h('div',{class:'row'},
+      h('div',{style:'flex:1 1 20rem'},sel('How to show the call',cfg.view,[['step','One customer line at a time, sales hidden'],['all','Whole call at once'],['customer','All customer lines, sales hidden'],['sales','All sales lines, customer hidden']],v=>{cfg.view=v;saveCfg();tts.stop();render()},'view')),
+      h('div',{class:'row',style:'align-self:end'},btn('Hide all again',()=>{c.shown=[];c.step=nextStep(0);ui={};saveS();render()},''),tts.ok&&btn('Play whole call',playAll,'',{id:'play'}))),
+    h('div',{class:'row'},btn('Practise aloud',aloudOpen,'main',{id:'aloud',disabled:!!busy}),h('span',{class:'muted small'},'Read your part, and the other person answers by itself.')),
+    h('label',{class:'row small'},h('input',{type:'checkbox',checked:cfg.autoRead,onchange:e=>{cfg.autoRead=e.target.checked;saveCfg()}}),'Read each new customer line aloud'),
+    h('p',{class:'muted small',id:'check'},c.check),
+    h('div',{class:'track',id:'track'},trackNodes(0,c.lines.length)),stepBar()));
+  if(below)out.push(busyNode());
+  return out;
+}
+let playing=false;
+async function playAll(){
+  if(playing){playing=false;tts.stop();return}
+  tts.stop();playing=true;const g=tts.gen,b=$('#play');if(b)b.textContent='Stop playing';
+  for(const l of S.call.lines){if(!playing||tts.gen!==g)break;await tts.say(l.en,l.w)}
+  playing=false;const b2=$('#play');if(b2)b2.textContent='Play whole call';
+}
+function simpleTrack(lines,last){return h('div',{class:'track'},lines.map((l,i)=>h('div',{class:'turn '+l.w,id:last&&i===lines.length-1?'livelast':null},h('div',{class:'bubble'},h('div',{class:'who'},l.w==='c'?'Customer':'You'),h('p',{class:'en'},l.en)))))}
+function testScreen(){
+  if(!S.product)return[errNode(),busy&&busyNode(),noProduct()];
+  if(V&&V.product!==S.product.name){V=null;keepV()}
+  if(V&&!busy)return[errNode(),voicePanel(),productNode(false)];
+  if(L)return[productNode(false),h('div',{id:'livelines'},simpleTrack(L.lines,true)),livePanel()];
+  const t=S.test,out=[errNode()];
+  if(busy)out.push(busyNode());
+  if(!t&&!busy)out.push(h('div',{class:'panel center'},h('h2',{},'Now you are on the phone'),h('p',{class:'muted'},setup.testIn==='voice'?'You have the call in the voice mode of an AI app. TrueCall gives it the customer role, then turns the conversation into your report.':'The customer speaks aloud, you answer with your voice, and the next question depends on what you said. No answers are shown.'),
+    btn(setup.testIn==='voice'?'Prepare the call':'Start the call',newTest,'main'),
+    setup.testIn!=='voice'&&!ear.ok&&h('p',{class:'small'},'This browser cannot type your speech. Open the app in Chrome or Edge to speak, or type your answers here.'),
+    setup.testIn!=='voice'&&h('p',{class:'muted small'},'Your browser will ask to use the microphone. Speech typing may be processed online by the browser.')));
+  if(t){
+    if(t.report)out.push(reportNode(t));else if(!busy)out.push(h('div',{class:'row'},t.lines.filter(l=>l.w==='s').length>1&&btn('Make my report',makeReport,'main'),btn('Start a new call',newTest)));
+    out.push(h('details',{class:'panel'},h('summary',{},h('b',{},'Read the conversation')),simpleTrack(t.lines)));
+    if(!busy)out.push(h('div',{},btn('Delete this test',()=>removeCall('test'),'end')));
+  }
+  out.push(productNode(!t));return out;
+}
+function livePanel(){
+  const mine=['listening','typing'].includes(L.phase);
+  const ta=L.phase==='typing'&&h('textarea',{id:'typed','aria-label':'Your answer',placeholder:'Type your answer, then press Enter',value:L.draft||'',oninput:e=>L.draft=e.target.value,onkeydown:e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendTurn(e.target.value)}}});
+  return h('section',{class:'live '+L.phase,id:'live','aria-label':'Live call'},
+    h('div',{class:'state'},h('span',{class:'dot'}),h('span',{id:'state',role:'status'},PHASE[L.phase]),h('span',{class:'muted small',id:'lag'},L.lag?`Reply started in ${L.lag.toFixed(1)} s`:''),h('span',{class:'push muted',id:'timer',style:'font-variant-numeric:tabular-nums'},clock((Date.now()-L.t0)/1000)+' of '+L.mins+':00')),
+    L.note&&h('p',{class:'small',role:'alert'},L.note),
+    L.phase==='listening'&&h('div',{class:'heard',id:'heard'},L.heard||h('span',{class:'muted'},'Your words appear here as you speak.')),ta,
+    L.hint&&h('div',{class:'notice'},h('div',{},L.hint.split('\n').filter(x=>x.trim()).map(x=>/[\u0600-\u06ff]/.test(x)?ar(x):h('p',{},x)))),
+    h('div',{class:'row'},
+      mine&&btn('Send now',()=>sendTurn(L.phase==='typing'?$('#typed').value:ear.text?.()),'main'),
+      L.phase==='speaking'&&btn('Interrupt',interrupt),
+      L.phase==='error'&&btn('Try again',()=>customerTurn(),'main'),
+      L.phase==='error'&&btn('Continue in a voice app',moveToVoice),
+      L.phase!=='typing'&&L.phase!=='error'&&h('span',{class:'muted small'},h('kbd',{},'Space'),' sends or interrupts'),
+      mine&&btn('Help me',askHint,'',{disabled:!!L.hintBusy}),
+      mine&&ear.ok&&btn(L.phase==='typing'?'Use my voice':'Type instead',()=>{const keep=L.phase==='listening'?L.heard:'';ear.stop();L.mic=L.phase==='typing';yourTurn();if(keep&&L.phase==='typing'){L.draft=keep;renderLive()}}),
+      btn('End call',endTest,'end push')));
+}
+function renderState(){const e=$('#live');if(e)renderLive()}
+function renderLive(scroll){
+  if(tab!=='test'||!L)return;const had=document.activeElement?.id==='typed';
+  $('#livelines')?.replaceChildren(simpleTrack(L.lines,true));$('#live')?.replaceWith(livePanel());
+  if(L.phase==='typing'&&(had||!L.mic))$('#typed')?.focus();
+  if(scroll!==false)window.scrollTo({top:document.body.scrollHeight});
+}
+function reportNode(t){
+  const r=t.report,sec=(title,items)=>h('div',{class:'stack'},h('h3',{},title),items);
+  return h('section',{class:'panel stack'},
+    h('div',{class:'row'},h('div',{class:'score'},r.score),h('div',{style:'flex:1 1 16rem'},h('h2',{},'Your report'),h('p',{},r.outcome),h('p',{class:'muted small'},`${t.voice?'Voice app call':clock(t.secs)+' long'}, ${t.hints} ${t.hints===1?'hint':'hints'} used${t.voice?' in TrueCall':''}. Score out of 100.`)),btn('Start a new call',newTest,'main')),
+    r.summaryAr&&ar(r.summaryAr),
+    sec('Skills, out of 5',h('div',{class:'skills'},r.skills.map(s=>h('div',{class:'skill'},h('span',{},s.name),h('b',{},s.score),h('span',{class:'muted'},s.note))))),
+    r.strengths.length?sec('What you did well',h('ul',{},r.strengths.map(x=>h('li',{},x)))):null,
+    sec('Honesty',r.honesty.length?r.honesty.map(x=>h('div',{class:'fix'},h('del',{},x.said),h('p',{},x.problem),h('ins',{},x.better))):h('p',{},'No dishonest or unsupported claims were found.')),
+    sec('English corrections',r.english.length?r.english.map(x=>h('div',{class:'fix'},h('del',{},x.said),' → ',h('ins',{},x.correct),x.whyAr&&ar(x.whyAr))):h('p',{},'No clear English mistakes were found.')),
+    r.better.length?sec('Say it stronger',r.better.map(x=>h('div',{class:'fix'},h('p',{class:'muted'},'You said: '+x.said),h('ins',{},x.better),h('p',{class:'small'},x.why)))):null,
+    r.next&&sec('Practise next',h('p',{},r.next)),
+    h('p',{class:'muted small'},'Pronunciation is not scored, because speech typing can hide those mistakes.'));
+}
+
+/* ---------- translation ---------- */
+let trSrc='training',trAll=false,gloss={},looked={};
+function translateScreen(){
+  if(!S.product)return[errNode(),noProduct()];
+  const out=[errNode()];if(busy)out.push(busyNode());
+  const src=trSrc==='test'&&S.test?S.test:trSrc==='product'?null:S.call;
+  const top=h('div',{class:'row'},h('div',{style:'flex:0 1 18rem'},sel('What to translate',trSrc,[['training','Training call'],['test','My test call'],['product','Product page']],v=>{trSrc=v;gloss={};render()},'trsrc')),
+    trSrc==='training'&&S.call&&h('label',{class:'row small',style:'align-self:end;padding-bottom:.6rem'},h('input',{type:'checkbox',checked:trAll,onchange:e=>{trAll=e.target.checked;render()}}),'Show lines I have not revealed yet'));
+  const p=h('section',{class:'panel stack'},h('h2',{},'Translation'),top);out.push(p);
+  if(trSrc==='product'){const P=S.product;if(!P.pageAr.length)p.append(arBusy===P?h('p',{class:'muted',role:'status'},'The Arabic is being written. It appears here by itself.'):h('div',{class:'row'},btn('Translate the product page',()=>{productArabic();render()},'main'),P.arErr&&h('span',{class:'small'},P.arErr)));p.append(idiomList(P.terms),h('div',{class:'pairs'},P.page.map((x,i)=>pairNode('p'+i,x,P.pageAr[i]||'',P.terms))));return out}
+  if(!src||(trSrc==='test'&&!S.test)){p.append(h('p',{class:'muted'},trSrc==='test'?'Finish a test call first, then it can be translated here.':'Simulate a call in Training first, then its translation appears here.'));return out}
+  if(trSrc==='test'&&src.lines.some(l=>!l.ar))p.append(h('div',{class:'row'},btn('Translate my test call',translateTest,'main',{disabled:!!busy}),h('span',{class:'muted small'},'Uses one AI request.')));
+  const vis=src.lines.map((l,i)=>[l,i]).filter(([,i])=>trSrc==='test'||trAll||(inView(i)&&!hidden(i)));
+  const terms=vis.flatMap(([l])=>l.terms);
+  p.append(idiomList(terms),h('p',{class:'muted small'},'Press any English word to see what it means in that sentence.'),
+    h('div',{class:'pairs'},vis.map(([l,i])=>pairNode('l'+i,l.en,l.ar,l.terms,l.w))));
+  if(vis.length<src.lines.length)p.append(h('p',{class:'muted'},`${src.lines.length-vis.length} lines are still hidden, so you can practise them first.`));
+  return out;
+}
+function idiomList(terms){
+  const seen=new Set(),ids=terms.filter(t=>t.idiom&&!seen.has(t.t.toLowerCase())&&seen.add(t.t.toLowerCase()));
+  return ids.length?h('div',{class:'stack'},h('h3',{},'Expressions translated by meaning, not word by word'),h('div',{class:'idioms'},ids.map(t=>h('div',{},h('b',{},t.t),ar(t.ar,'span'))))):'';
+}
+function pairNode(id,en,arT,terms,w){
+  const line=h('p',{},w&&h('span',{class:'who',style:`color:var(--${w==='c'?'cust':'sales'})`},(w==='c'?'Customer':trSrc==='test'?'You':'Salesperson')+': '));
+  const show=(t,a)=>{gloss[id]={t,a};node.replaceWith(pairNode(id,en,arT,terms,w))};
+  let spans=[];const low=en.toLowerCase();
+  for(const t of[...terms].sort((a,b)=>b.t.length-a.t.length)){const k=low.indexOf(t.t.toLowerCase());if(k>=0&&!spans.some(s=>k<s.b&&k+t.t.length>s.a))spans.push({a:k,b:k+t.t.length,t})}
+  spans.sort((a,b)=>a.a-b.a);let at=0;
+  const plainW=s=>s.split(/([A-Za-z][A-Za-z'’-]*)/).map((x,i)=>i%2?h('span',{class:'w',onclick:()=>lookup(x,en,show)},x):x);
+  for(const s of spans){line.append(...plainW(en.slice(at,s.a)),h('button',{type:'button',class:'term'+(s.t.idiom?' idiom':''),onclick:()=>show(s.t.t,s.t.ar)},en.slice(s.a,s.b)));at=s.b}
+  line.append(...plainW(en.slice(at)));
+  const g=gloss[id];
+  const node=h('div',{class:'pair'},line,arT?ar(arT):h('p',{class:'muted'},'Not translated yet'),g&&h('div',{class:'gloss row'},h('b',{},g.t),ar(g.a,'span')));
+  return node;
+}
+async function lookup(word,sentence,show){
+  const k=word.toLowerCase()+'|'+sentence;if(looked[k])return show(word,looked[k]);
+  if(!needKey())return;toast('Looking up “'+word+'”');
+  try{const a=await ask('help',{system:'You are an English to Arabic dictionary. Answer in Modern Standard Arabic only, max 15 words, no markdown.',max:800,msgs:[{role:'user',text:`Sentence: ${sentence}\nMeaning of "${word}" in this sentence? If it is part of an expression, name the expression in English and give the meaning of the whole expression.`}]});looked[k]=a.trim();show(word,looked[k])}
+  catch(e){fail(e);toast(err);err=''}
+}
+async function translateTest(){
+  if(!needKey())return;const t=S.test,ctl=new AbortController();setBusy({what:'tr',text:'Translating your call',pct:50,ctl});err='';render();
+  try{const r=await getJSON('help',{shape:SHAPE.trans,onModel:tellModel,system:'You translate spoken English to clear Modern Standard Arabic by meaning, not word by word. '+JSONONLY,signal:ctl.signal,msgs:[{role:'user',text:`${plain(t.lines)}\n\nTranslate every numbered line. JSON: {"lines":[{"i":number,"ar":"translation","terms":[{"t":"exact words from the line","ar":"meaning here","idiom":true if not literal}]}]}. Include every idiom and phrasal verb.`}]},j=>arr(j.lines).length?j:null);
+    for(const x of r.lines){const l=t.lines[Number(x?.i)];if(l){const c=cleanLine({...l,ar:x.ar,terms:x.terms});l.ar=c.ar;l.terms=c.terms}}saveS()}
+  catch(e){fail(e)}
+  if(busy?.ctl===ctl)busy=null;render();
+}
+
+/* ---------- settings ---------- */
+let keyMsg='';
+function settingsScreen(){
+  const put=k=>v=>{cfg[k]=v;saveCfg()};
+  const key=(id,label,k,url,note)=>{const i=h('input',{type:'password',id,autocomplete:'off',spellcheck:'false',value:cfg[k],placeholder:'Paste your key here',oninput:e=>{cfg[k]=e.target.value.trim();saveCfg();for(const m in cooling)delete cooling[m]}});
+    return h('div',{class:'field'},h('label',{for:id},label),h('div',{class:'row',style:'flex-wrap:nowrap'},i,btn('Show',e=>{i.type=i.type==='password'?'text':'password';e.target.textContent=i.type==='password'?'Show':'Hide'},'')),h('span',{class:'muted small'},note+' ',h('a',{href:url,target:'_blank',rel:'noopener'},'Get a key')))};
+  const models=k=>[...new Set([cfg[k],'gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite','gemini-3.1-flash-lite',...modelNames])].map(m=>[m,m]);
+  const vs=[['','Best available'],...tts.voices().map(v=>[v.name,v.name])];
+  const u=store.get('truecall_usage',{}),used=u.d===new Date().toDateString()?Object.entries(u.m):[];
+  const check=(k,t)=>h('label',{class:'row'},h('input',{type:'checkbox',checked:cfg[k],onchange:e=>put(k)(e.target.checked)}),t);
+  const pv=h('span',{class:'muted small'},(cfg.pause/1000).toFixed(1)+' seconds of silence'),rv=h('span',{class:'muted small'},cfg.rate.toFixed(2)+' × speed');
+  return[
+    h('section',{class:'panel stack'},h('h2',{},'Your AI keys'),h('p',{class:'muted'},'Keys are saved only in this browser. They are never put in exported files.'),
+      key('gk','Gemini key (required)','geminiKey','https://aistudio.google.com/apikey','Runs everything.'),
+      key('qk','Groq key (optional)','groqKey','https://console.groq.com/keys','Makes customer replies in Test faster.'),
+      check('fast','Use Groq first for customer replies when a Groq key is saved'),
+      h('div',{class:'row'},btn('Check keys',checkKeys,'main'),btn('Delete keys from this browser',()=>{cfg.geminiKey=cfg.groqKey='';saveCfg();keyMsg='Keys deleted from this browser.';render()}),h('span',{role:'status'},keyMsg))),
+    h('section',{class:'panel stack'},h('h2',{},'AI models'),
+      sel('Training calls and reports',cfg.trainModel,models('trainModel'),put('trainModel'),'m1'),sel('Product page, Test and quick help',cfg.testModel,models('testModel'),put('testModel'),'m2'),
+      h('p',{class:'muted small'},'If a model reaches its limit, the app tries the next one by itself.'),
+      h('p',{class:'small'},used.length?'Requests answered today: '+used.map(([m,n])=>`${m} ${n}`).join(', '):'No requests today.')),
+    h('section',{class:'panel stack'},h('h2',{},'Voice'),
+      sel('Customer voice',cfg.voiceC,vs,put('voiceC'),'v1'),sel('Salesperson voice',cfg.voiceS,vs,put('voiceS'),'v2'),
+      h('div',{class:'field'},h('label',{for:'rate'},'Speaking speed'),h('input',{type:'range',id:'rate',min:'0.6',max:'1.3',step:'0.05',value:cfg.rate,oninput:e=>{cfg.rate=+e.target.value;rv.textContent=cfg.rate.toFixed(2)+' × speed';saveCfg()}}),rv),
+      h('div',{class:'field'},h('label',{for:'pause'},'How long you can pause before your answer is sent'),h('input',{type:'range',id:'pause',min:'800',max:'5000',step:'100',value:cfg.pause,oninput:e=>{cfg.pause=+e.target.value;pv.textContent=(cfg.pause/1000).toFixed(1)+' seconds of silence';saveCfg()}}),pv),
+      check('useMic','Start tests with my microphone'),h('div',{},btn('Hear a sample',()=>{tts.stop();tts.say('Hi, thanks for calling. How can I help you today?','c')}))),
+    h('section',{class:'panel stack'},h('h2',{},'Display'),
+      sel('Language of “Why it works”',cfg.tipLang,[['both','English and Arabic'],['en','English'],['ar','Arabic']],put('tipLang'),'tl'),
+      sel('Theme',cfg.theme,[['light','Light'],['dark','Dark']],v=>{put('theme')(v);document.documentElement.dataset.theme=v},'th'))];
+}
+async function checkKeys(){
+  keyMsg='Checking…';render();const out=[];
+  const get=async(url,headers)=>{try{const r=await fetch(url,{headers});return r.ok?{ok:1,j:await r.json()}:{e:r.status}}catch{return{e:'no connection'}}};
+  if(cfg.geminiKey){const r=await get(GEM+'models?pageSize=200',{'x-goog-api-key':cfg.geminiKey});
+    if(r.ok){modelNames=arr(r.j.models).filter(m=>arr(m.supportedGenerationMethods).includes('generateContent')).map(m=>str(m.name,100).replace('models/','')).filter(n=>/^(gemini|gemma)/.test(n)&&!/image|tts|audio|live|embed|robotics|computer/i.test(n));out.push('Gemini key works.')}else out.push(`Gemini key failed (${r.e}).`)}
+  else out.push('The Gemini key is missing.');
+  if(cfg.groqKey){const r=await get(GROQ+'models',{Authorization:'Bearer '+cfg.groqKey});out.push(r.ok?'Groq key works.':`Groq key failed (${r.e}).`)}
+  keyMsg=out.join(' ');if(tab==='settings')render();
+}
+
+/* ---------- export and import ---------- */
+$('#save').onclick=()=>{
+  if(!S.product)return toast('Nothing to export yet. Generate a product first.');
+  const name='TrueCall '+S.product.name.replace(/[^\p{L}\p{N} ]/gu,'').trim().slice(0,50)+' '+new Date().toISOString().slice(0,10)+'.json';
+  const a=h('a',{href:URL.createObjectURL(new Blob([JSON.stringify({app:'truecall',version:1,...S},null,1)],{type:'application/json'})),download:name});
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('Exported. Your keys are not in the file.');
+};
+$('#open').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  let d;try{d=JSON.parse(await f.text())}catch{}
+  const s=d?.app==='truecall'?cleanSession(d):null;
+  if(!s?.product)return toast('This is not a TrueCall file.');
+  if(S.product&&!confirm('Importing replaces what is open now. Continue?'))return;
+  stopAll();S=s;ui={};gloss={};err='';saveS();if(tab==='settings')tab='training';render();toast('Imported '+s.product.name);
+};
+
+/* ---------- main render and keys ---------- */
+function go(t){
+  if(t===tab)return;if(L&&!confirm('Leave and end the live call without a report?'))return;
+  if(L){stopAll()}if(A){aloudHalt();A=null}ear.stop();tts.stop();playing=false;tab=t;render();scrollTo(0,0);
+}
+function render(){
+  $('#nav').replaceChildren(...[['training','Training'],['test','Test'],['translation','Translation'],['settings','Settings']].map(([k,t])=>h('button',{type:'button','aria-current':k===tab?'page':null,onclick:()=>go(k)},t)));
+  const side=tab==='training'||tab==='test';$('#setup').hidden=!side;$('#layout').classList.toggle('wide',!side);if(side)renderSetup();
+  const m={training:trainingScreen,test:testScreen,translation:translateScreen,settings:settingsScreen}[tab]();
+  $('#main').replaceChildren(...[!cfg.geminiKey&&tab!=='settings'&&!(tab==='training'&&setup.source==='paste')&&!(tab==='test'&&(V||setup.testIn==='voice'))&&h('div',{class:'notice'},h('p',{},'Add your free Gemini key to start.'),btn('Open Settings',()=>go('settings'),'main')),...m].flat(2).filter(x=>x&&x.nodeType));
+}
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
+  if(e.code==='Space'&&L&&tab==='test'){
+    if(L.phase==='listening'){e.preventDefault();if(!e.repeat)sendTurn(ear.text?.())}
+    else if(L.phase==='speaking'){e.preventDefault();if(!e.repeat)interrupt()}
+  }else if(A&&tab==='training'){
+    const run=!['ready','done'].includes(A.phase);
+    if(e.code==='Space'&&run){e.preventDefault();if(!e.repeat)aloudPause()}
+    else if(e.key==='ArrowRight'&&run){e.preventDefault();aloudGo(A.i+1)}
+    else if(e.key==='ArrowLeft'&&run&&A.i>0){e.preventDefault();aloudGo(A.i-1)}
+  }else if(e.key==='ArrowRight'&&tab==='training'&&!e.repeat)stepOn();
+});
+/* stop Space from also pressing a focused button during a live call */
+document.addEventListener('keyup',e=>{if(e.code==='Space'&&A&&!['ready','done'].includes(A.phase)&&e.target.tagName==='BUTTON')e.preventDefault();if(e.code==='Space'&&L&&['listening','speaking','thinking'].includes(L.phase)&&e.target.tagName==='BUTTON')e.preventDefault()});
+addEventListener('beforeunload',e=>{if(L)e.preventDefault()});
+document.documentElement.dataset.theme=cfg.theme;
+render();
+</script>
+</body>
+</html>
