@@ -113,6 +113,7 @@ a{color:var(--sales)}
 .state{display:flex;gap:.7rem;align-items:center;font-weight:600}
 .dot{width:.8rem;height:.8rem;border-radius:50%;background:var(--muted)}
 .listening .dot{background:var(--sales);animation:pulse 1.2s infinite}
+.live[data-mic=starting] .dot{background:var(--muted);animation:none}.live[data-mic=slow] .dot,.live[data-mic=silent] .dot{background:var(--bad)}
 .thinking .dot{background:var(--mark-ink);opacity:.6}
 .speaking .dot{background:var(--cust)}
 @keyframes pulse{50%{box-shadow:0 0 0 .45rem var(--sales-bg)}}
@@ -864,8 +865,9 @@ const tts={ok:'speechSynthesis'in window,gen:0,open:new Set(),
     if(!this.ok||!text.trim())return Promise.resolve();
     return new Promise(res=>{
       const u=new SpeechSynthesisUtterance(text),v=this.best(who);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';u.rate=cfg.rate;
-      let t;const end=()=>{clearTimeout(t);this.open.delete(end);u.onend=u.onerror=null;res()};
-      this.open.add(end);u.onend=u.onerror=end;u.onstart=()=>onstart?.();
+      let t,w,on=0,off=0;const end=()=>{clearTimeout(t);clearInterval(w);this.open.delete(end);u.onend=u.onerror=null;res()};
+      this.open.add(end);u.onend=u.onerror=end;u.onstart=()=>{on=Date.now();onstart?.()};
+      w=setInterval(()=>{if(!on||!('speaking'in speechSynthesis))return;if(speechSynthesis.speaking||speechSynthesis.pending)off=0;else if(!off)off=Date.now();else if(Date.now()-off>350)end()},120);
       t=setTimeout(end,4000+words(text)*700/cfg.rate); /* some browsers forget to report the end */
       speechSynthesis.speak(u);this.keep=u;
     })}
@@ -874,22 +876,45 @@ if(tts.ok)speechSynthesis.addEventListener?.('voiceschanged',()=>{if(tab==='sett
 
 /* ---------- voice in ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-const ear={ok:!!SR,on:false,rec:null,
-  start({onText,onDone,onError,pause}){
+const ear={ok:!!SR,on:false,rec:null,closing:null,
+  /* onState: starting, ready, hearing, slow, silent */
+  start({onText,onDone,onError,onState,pause}){
     this.stop();if(!SR)return onError?.('This browser cannot type your speech. Use Chrome or Edge.');
-    let base='',now='',timer,fails=0;const me=this;me.on=true;
+    let base='',now='',timer,quietEnds=0,drops=0,state='',alive=0,voice=0,heard=0,begun=0;const me=this,run=me.run={};me.on=true;
+    const live=()=>me.on&&me.run===run;
+    const tell=x=>{if(live()&&x!==state){state=x;onState?.(x)}};
     const text=()=>(base+' '+now).replace(/\s+/g,' ').trim();
     me.text=text;
+    const again=ms=>{clearTimeout(me.reopen);me.reopen=setTimeout(()=>live()&&open(),ms)};
+    /* a session that hangs is replaced, and what was already heard is kept */
+    const replace=()=>{const old=me.rec;me.rec=null;base=text();now='';me.close(old);tell('starting');again(60)};
     const open=()=>{
-      const r=me.rec=new SR();r.lang='en-US';r.continuous=true;r.interimResults=true;
-      r.onresult=e=>{if(me.rec!==r)return;fails=0;now='';for(const x of e.results)now+=x[0].transcript+' ';onText?.(text());clearTimeout(timer);timer=me.timer=setTimeout(()=>{if(me.rec===r&&text())onDone?.(text())},pause)};
-      r.onerror=e=>{if(me.rec!==r)return;const m={'not-allowed':'The microphone is blocked. Allow it from the icon beside the web address, then try again. You can also type.','service-not-allowed':'The microphone is blocked in this browser. You can type instead.','audio-capture':'No microphone was found. Connect one, or type instead.','network':'Speech typing could not connect. Check your internet, or type instead.'}[e.error];if(m){me.stop();onError?.(m)}};
-      r.onend=()=>{if(me.rec!==r||!me.on)return;base=text();now='';if(++fails>40){me.stop();onError?.('I could not hear anything. Check your microphone, or type instead.');return}setTimeout(()=>{if(me.on&&me.rec===r)open()},150)};
-      try{r.start()}catch(e){me.stop();onError?.('The microphone could not start. Try again, or type instead.')}
-    };open();
+      if(me.closing&&Date.now()-me.closing.t<400)return again(30); /* the browser allows one session at a time */
+      const r=me.rec=new SR();r.lang='en-US';r.continuous=true;r.interimResults=true;begun=alive=Date.now();voice=heard=0;let up=false;
+      const mine=()=>live()&&me.rec===r,ready=()=>{if(!mine())return;up=true;alive=Date.now();if(state!=='hearing')tell('ready')};
+      r.onstart=r.onaudiostart=ready;
+      r.onspeechstart=()=>{if(!mine())return;voice=alive=Date.now();tell('hearing')};
+      r.onspeechend=()=>{if(mine())alive=Date.now()};
+      r.onresult=e=>{if(!mine())return;up=true;quietEnds=drops=0;alive=heard=Date.now();voice=0;tell('hearing');now='';for(const x of e.results)now+=x[0].transcript+' ';onText?.(text());if(!mine())return;clearTimeout(timer);timer=me.timer=setTimeout(()=>{if(mine()&&text())onDone?.(text())},pause)};
+      r.onerror=e=>{if(!mine())return;
+        const m={'not-allowed':'The microphone is blocked. Allow it from the icon beside the web address, then try again. You can also type.','service-not-allowed':'The microphone is blocked in this browser. You can type instead.','audio-capture':'No microphone was found. Connect one, or type instead.'}[e.error];
+        if(m){me.stop();return onError?.(m)}
+        if(e.error==='network'){if(++drops>=6){me.stop();return onError?.('Speech typing lost its connection several times. Check your internet, then press Continue or type instead.')}tell('slow')}};
+      r.onend=()=>{if(!mine())return;base=text();now='';me.rec=null;if(!heard)quietEnds++;if(quietEnds>=3)tell('silent');if(quietEnds>40){me.stop();return onError?.('I could not hear anything. Check your microphone, or type instead.')}again(drops?Math.min(2000,250*drops):heard?0:120)};
+      clearInterval(me.guard);me.guard=setInterval(()=>{if(!mine())return;const t=Date.now();
+        if(!up&&t-begun>3500)replace();                      /* never started */
+        else if(voice&&t-voice>2500&&t-voice<=5000)tell('slow'); /* voice, but no words yet */
+        else if(voice&&t-voice>5000)replace();
+        else if(up&&t-alive>12000)replace();                 /* no sign of life */
+      },300);
+      try{r.start()}catch(e){me.rec=null;if(++drops>=6){me.stop();return onError?.('The microphone could not start. Try again, or type instead.')}again(200)}
+    };tell('starting');open();
   },
-  stop(){this.on=false;clearTimeout(this.timer);const r=this.rec;this.rec=null;if(r)try{r.abort()}catch{}}
+  close(r){if(!r)return;const c=this.closing={t:Date.now()},done=()=>{if(this.closing===c)this.closing=null};r.onresult=r.onerror=r.onstart=r.onaudiostart=r.onspeechstart=r.onspeechend=null;r.onend=done;try{r.abort()}catch{done()}},
+  stop(){this.on=false;this.run=null;clearTimeout(this.timer);clearTimeout(this.reopen);clearInterval(this.guard);const r=this.rec;this.rec=null;this.close(r)}
 };
+const MIC={starting:'Getting the microphone ready…',ready:'Speak now',hearing:'I hear you',slow:'I hear you, but the words are arriving slowly',silent:'I hear no sound. Check your microphone.'};
+function micState(id,x){const e=$('#'+id);if(!e)return;e.textContent=MIC[x];const p=e.closest('.live');if(p)p.dataset.mic=x}
 
 /* ---------- comparing what was said with what is written ---------- */
 const NUM=Object.fromEntries('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ').map((w,i)=>[w,i]).concat('twenty thirty forty fifty sixty seventy eighty ninety'.split(' ').map((w,i)=>[w,(i+2)*10])));
@@ -971,12 +996,13 @@ function aloudGo(i,keep){
     me.phase='listening';
     if(keep&&ear.on){aloudPaint(old);if(said(ear.text()).length>me.used)hearLine(ear.text());return}
     me.used=0;aloudPaint(old);
-    ear.start({pause:1000,onText:t=>hearLine(t),onDone:t=>hearLine(t,true),onError:m=>{if(A!==me)return;me.noMic=true;me.phase='manual';me.note=m;aloudPaint()}});
+    me.mic='starting';ear.start({pause:1000,onText:t=>hearLine(t),onDone:t=>hearLine(t,true),onState:x=>{if(A!==me||me.phase!=='listening')return;me.mic=x;micState('astate',x)},onError:m=>{if(A!==me)return;me.noMic=!/connection/.test(m);me.phase=me.noMic?'manual':'paused';me.note=m;aloudPaint()}});
   }
 }
 function hearLine(text,quiet){
   const me=A;if(!me||me.phase!=='listening')return;
-  const all=said(text),r=compare(me.exp.ts,all.slice(me.used),cfg.aMatch==='every'),enough=r.ok>=Math.ceil(r.need*LIMIT[cfg.aMatch])&&(r.need>0||all.length>me.used);
+  const all=said(text);if(all.length<me.used)me.used=all.length; /* the browser corrected earlier words */
+  const r=compare(me.exp.ts,all.slice(me.used),cfg.aMatch==='every'),enough=r.ok>=Math.ceil(r.need*LIMIT[cfg.aMatch])&&(r.need>0||all.length>me.used);
   me.now=r;clearTimeout(me.timer);
   const finish=()=>{if(A!==me||me.now!==r)return;
     me.score[me.i]=r.need?r.ok/r.need:1;
@@ -1016,8 +1042,8 @@ function aloudPaint(old){
 }
 function aloudBar(){
   const run=!['ready','done'].includes(A.phase),mine=['listening','manual','steady'].includes(A.phase),n=S.call.lines.length;
-  return h('section',{class:'live '+A.phase,id:'abar','aria-label':'Practise aloud controls'},
-    h('div',{class:'state'},h('span',{class:'dot'}),h('span',{role:'status'},APHASE[A.phase]),run&&h('span',{class:'push muted small',style:'font-variant-numeric:tabular-nums'},`Line ${Math.min(A.i+1,n)} of ${n}`)),
+  return h('section',{class:'live '+A.phase,id:'abar','data-mic':A.phase==='listening'?A.mic||'starting':null,'aria-label':'Practise aloud controls'},
+    h('div',{class:'state'},h('span',{class:'dot'}),h('span',{id:'astate',role:'status'},A.phase==='listening'?MIC[A.mic||'starting']:APHASE[A.phase]),run&&h('span',{class:'push muted small',style:'font-variant-numeric:tabular-nums'},`Line ${Math.min(A.i+1,n)} of ${n}`)),
     h('p',{class:'small',id:'anote',role:'alert'},A.note||''),
     h('div',{class:'row'},
       !run&&btn(A.phase==='done'?'Start again':'Start',()=>{if(A.phase==='done'){A.score={};A.missed={};A.i=0}aloudStart()},'main'),
@@ -1079,7 +1105,7 @@ const notesNode=(p,open)=>h('details',{class:'panel product',open},h('summary',{
 function yourTurn(msg){
   if(!L)return;L.heard='';L.draft='';
   if(L.mic){L.phase='listening';
-    ear.start({pause:cfg.pause,onText:t=>{if(!L)return;L.heard=t;const e=$('#heard');if(e)e.textContent=t},onDone:t=>sendTurn(t),onError:m=>{if(!L)return;L.mic=false;L.phase='typing';L.note=m;renderLive()}});
+    L.micS='starting';ear.start({pause:cfg.pause,onState:x=>{if(!L||L.phase!=='listening')return;L.micS=x;micState('state',x)},onText:t=>{if(!L)return;L.heard=t;const e=$('#heard');if(e)e.textContent=t},onDone:t=>sendTurn(t),onError:m=>{if(!L)return;L.mic=false;L.phase='typing';L.note=m;renderLive()}});
   }else L.phase='typing';
   L.note=msg||'';renderLive();
 }
@@ -1392,8 +1418,8 @@ function testScreen(){
 function livePanel(){
   const mine=['listening','typing'].includes(L.phase);
   const ta=L.phase==='typing'&&h('textarea',{id:'typed','aria-label':'Your answer',placeholder:'Type your answer, then press Enter',value:L.draft||'',oninput:e=>L.draft=e.target.value,onkeydown:e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendTurn(e.target.value)}}});
-  return h('section',{class:'live '+L.phase,id:'live','aria-label':'Live call'},
-    h('div',{class:'state'},h('span',{class:'dot'}),h('span',{id:'state',role:'status'},PHASE[L.phase]),h('span',{class:'muted small',id:'lag'},L.lag?`Reply started in ${L.lag.toFixed(1)} s`:''),h('span',{class:'push muted',id:'timer',style:'font-variant-numeric:tabular-nums'},clock((Date.now()-L.t0)/1000)+' of '+L.mins+':00')),
+  return h('section',{class:'live '+L.phase,id:'live','data-mic':L.phase==='listening'?L.micS||'starting':null,'aria-label':'Live call'},
+    h('div',{class:'state'},h('span',{class:'dot'}),h('span',{id:'state',role:'status'},L.phase==='listening'?MIC[L.micS||'starting']:PHASE[L.phase]),h('span',{class:'muted small',id:'lag'},L.lag?`Reply started in ${L.lag.toFixed(1)} s`:''),h('span',{class:'push muted',id:'timer',style:'font-variant-numeric:tabular-nums'},clock((Date.now()-L.t0)/1000)+' of '+L.mins+':00')),
     L.note&&h('p',{class:'small',role:'alert'},L.note),
     L.phase==='listening'&&h('div',{class:'heard',id:'heard'},L.heard||h('span',{class:'muted'},'Your words appear here as you speak.')),ta,
     L.hint&&h('div',{class:'notice'},h('div',{},L.hint.split('\n').filter(x=>x.trim()).map(x=>/[\u0600-\u06ff]/.test(x)?ar(x):h('p',{},x)))),
